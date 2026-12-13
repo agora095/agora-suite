@@ -1,5 +1,11 @@
 # Agora Office: A Source-Grounded Roadmap to a Credible, Globally Capable Office Suite
 
+> **Layout note:** this document predates the `architecture-remodel` monorepo move.
+> `backend/` is now `apps/api/`, `agora-office/` is `apps/office/`,
+> `office-engine/` is `services/office-engine/`, the portal `src/` is
+> `apps/web/` and `public/office-app/` is `apps/web/public/office-app/`.
+> The analysis and decisions are kept as the historical record.
+
 **Status:** Working roadmap  
 **Audit snapshot:** `agora suite` @ `67ba9bf`; portal @ `8d0d05f`  
 **Scope:** `agora-office/` (React/Vite), `office-engine/` (FastAPI + LibreOffice), `backend/app/modules/office/` (API), portal `/office` embed  
@@ -1312,4 +1318,3 @@ Poll `GET /api/v1/office/jobs/{jobId}` until `succeeded`, then download from a s
 ---
 
 **Bottom line:** Agora Office has a real editor foundation and a credible global product thesis. The next move is not more features; it is making the foundation trustworthy. Fix the security and data-loss defects, make persistence local-first and versioned, prove fidelity against real files, then build the academic workflows that Microsoft Office does not prioritize. That is how a small team beats a giant on the jobs that matter — anywhere in the world.
-

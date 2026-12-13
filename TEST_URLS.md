@@ -82,7 +82,7 @@ agora suite/
 ## Need Help?
 
 - **Frontend issues**: Check the Vite terminal output for errors
-- **Design questions**: The design system is in `agora-office/src/styles/`
+- **Design questions**: The design system is in `apps/office/src/styles/`
 - **Integration questions**: The office suite shares user model with the e-learning backend
 
 The Agora Office suite is ready for immediate testing at http://localhost:5173!

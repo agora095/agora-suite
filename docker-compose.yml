@@ -30,7 +30,7 @@ services:
 
   api:
     build:
-      context: ./backend
+      context: ./apps/api
     env_file:
       - .env
     environment:
@@ -44,7 +44,7 @@ services:
       redis:
         condition: service_healthy
     command: >
-      sh -c "python -m app.db.migrate &&
+      sh -c "alembic upgrade head &&
              python -m app.seed &&
              uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers"
     restart: unless-stopped
@@ -54,7 +54,7 @@ services:
   #   docker compose --profile office up -d office-engine
   office-engine:
     build:
-      context: ./office-engine
+      context: ./services/office-engine
     profiles: ["office"]
     ports:
       - "8100:8100"

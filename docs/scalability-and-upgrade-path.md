@@ -14,20 +14,20 @@ records it explicitly so it is a choice, not an accident.
 React editors (Documents · Sheets · Slides)
         │  (components only speak to typed data + repository)
         ▼
-  src/lib/repository.ts   ← storage seam (localStorage now, API later)
-  src/lib/formula.ts      ← pure, testable formula engine
-  src/lib/engine.ts       ← document engine client (HTTP)
+  apps/office/src/lib/repository.ts   ← storage seam (localStorage now, API later)
+  apps/office/src/lib/formula.ts      ← pure, testable formula engine
+  apps/office/src/lib/engine.ts       ← document engine client (HTTP)
         │
         ▼
-  office-engine (FastAPI, stateless, :8100)
+  services/office-engine (FastAPI, stateless, :8100)
         │
         ▼
   soffice --headless (AOO/LibreOffice)  +  openpyxl / python-pptx
 ```
 
-The Agora backend (`backend/`) is a separate FastAPI service with a modular
-router layout (`app/modules/*`, `app/api/v1.py`) and already contains
-`OfficeDocuments` / `OfficeDocumentVersions` models.
+The Agora backend (`apps/api/`) is a separate FastAPI service with a modular
+router layout (`app/modules/*`, `app/api/v1.py`) and an active, layered Office
+module with `OfficeDocuments` / `OfficeDocumentVersions` models.
 
 ---
 
@@ -36,15 +36,15 @@ router layout (`app/modules/*`, `app/api/v1.py`) and already contains
 | Area | Why it scales | Upgrade cost |
 |---|---|---|
 | **Formula engine** (`lib/formula.ts`) | Pure functions, no React/DOM, dependency-tracked, cycle-safe. Functions can be added one `case` at a time. | Low — additive |
-| **Office engine** (`office-engine/app.py`) | Stateless FastAPI; scales horizontally behind a load balancer; native XLSX/PPTX paths need no binary. | Low |
+| **Office engine** (`services/office-engine/app.py`) | Stateless FastAPI; scales horizontally behind a load balancer; native XLSX/PPTX paths need no binary. | Low |
 | **Type model** (`types.ts`) | Single source of truth for Doc/Sheet/Slides/Elements/Rules. New fields are additive and optional. | Low |
 | **Sheet & slide data** | Plain JSON (cells map, slides array, elements list) — trivially serializable and versionable. | Low |
-| **Backend modules** | `app/modules/{academics,attendance,auth,...}` + one `api_router`. Office can be added as another module. | Low |
+| **Backend modules** | `app/modules/{academics,attendance,auth,...}` + one v1 router. Office is already an active module. | Low |
 
 ## 3. Seams we added specifically to avoid lock-in
 
 ### 3.1 Storage repository (added)
-`src/lib/repository.ts` defines `OfficeRepository { load, save }` with:
+`apps/office/src/lib/repository.ts` defines `OfficeRepository { load, save }` with:
 - `LocalRepository` — schema-versioned localStorage
 - `ApiRepository` — talks to `/api/v1/office/files` with a bearer token
 - `getRepository()` — chooses based on `VITE_API_URL`
@@ -54,18 +54,18 @@ backend is: set `VITE_API_URL`, call `setTokenProvider(...)` after login.
 **No component rewrite required.**
 
 ### 3.2 Schema versioning + migration (added)
-`lib/storage.ts` persists `{ version, files }` and runs `migrateFile()` on
+`apps/office/src/lib/storage.ts` persists `{ version, files }` and runs `migrateFile()` on
 load. Older bare-array payloads still load. Future shape changes are a new
 `if` block, not a data wipe.
 
 ### 3.3 Document schema in one place (added)
-`components/documents/editor/config.ts` defines the entire document schema
+`apps/office/src/components/documents/editor/config.ts` defines the entire document schema
 (StarterKit + text style + tables + images + page break). Adding a feature
 (e.g. comments, footnotes, track-changes marks) is a new extension in this
 file, not edits scattered through the toolbar.
 
 ### 3.4 Engine client isolation (already present)
-All conversion/import/export lives in `lib/engine.ts`. Swapping AOO for
+All conversion/import/export lives in `apps/office/src/lib/engine.ts`. Swapping AOO for
 LibreOffice, or adding a UNO bridge later, is a client + service change.
 
 ### 3.5 Code-split editors (added)
@@ -114,9 +114,9 @@ Sheets and Slides remain structured JSON and evolve independently.
 | Constraint | Impact | Mitigation path |
 |---|---|---|
 | localStorage ~5 MB | Base64 images and large docs hit the cap | Repository → API + object storage (S3/R2) |
-| No server IDs yet | `uid()` is client-generated | API assigns UUIDs; keep client id as `localId` |
-| No auth wiring in office UI | Standalone demo | `setTokenProvider()` + login gate |
-| No unit tests (browser playtests only) | Formula changes are riskier | Add Vitest for `formula.ts` (pure, easy) |
+| Client and server IDs | Local `uid()` values exist before the API sync | API keeps UUIDs plus `clientId`; map on save |
+| Auth is host-provided | Standalone demo uses local storage; the portal supplies the token | `setTokenProvider()` + login gate in the host |
+| No unit tests (browser playtests only) | Formula changes are riskier | Add Vitest for `formula.ts` (pure, easy); three playtest suites cover UI paths |
 | Draft-state is in-memory in editors | Fine for single user | Real-time later needs CRDT (Yjs) behind the repository |
 | Rich features still pending | Track changes/comments/footnotes not built yet | The Tiptap schema in §4 is the base to add them without a rewrite |
 
@@ -126,10 +126,10 @@ Sheets and Slides remain structured JSON and evolve independently.
 
 1. **Done:** repository seam + schema versioning.
 2. **Done:** documents migrated to Tiptap with TipTap JSON (§4).
-3. **When syncing users:** implement `backend/app/modules/office` with
-   `/api/v1/office/files` (PUT/GET), map `OfficeDocuments` to the file model;
-   set `VITE_API_URL` + token provider. Add sheet/slide persistence models
-   (currently only documents are modelled).
+3. **Done:** `apps/api/app/modules/office/` exposes `/api/v1/office/files`
+   (whole workspace plus per-file endpoints) and stores documents, sheets and
+   slides as `OfficeFile` snapshots. Set `VITE_API_URL` and call
+   `setTokenProvider()` after login.
 4. **When files grow:** move blobs/images out of JSON into object storage.
 5. **When collaboration is needed:** add Yjs/CRDT behind the same repository
    interface; the editors stay unchanged at the data boundary.

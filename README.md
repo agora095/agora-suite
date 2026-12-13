@@ -1,21 +1,23 @@
 # Agora
 
 Agora is an academic platform: a school portal, an Office suite, a FastAPI
-backend and a Flutter mobile shell.
+backend and a Flutter mobile shell. It is built as a modular monolith from one
+repository, following `docs/Agora_Technical_Architecture_Blueprint_Python_Edition.pdf`.
 
-**This is the unified Agora repository.** It hosts the Next.js portal at the
-repository root, the standalone Office editor, the FastAPI backend, the
-conversion engine and the Flutter mobile shell. The portal serves the Office
-build from `public/office-app`.
+**Monorepo, independently deployable surfaces.** The Next.js portal lives in
+`apps/web`, the React Office editor in `apps/office`, the FastAPI backend in
+`apps/api`, the conversion service in `services/office-engine` and the mobile
+shell in `apps/mobile`. The portal serves the Office build from
+`apps/web/public/office-app`.
 
-Start with [ARCHITECTURE.md](ARCHITECTURE.md) for the module and adapter
-contract.
+Start with [ARCHITECTURE.md](ARCHITECTURE.md) for the module, layer and adapter
+contracts.
 
 | Area | Status |
 |---|---|
 | Auth, RBAC, PostgreSQL schema, seed data | built |
 | Office editor (Documents, Sheets, Slides) + engine | built |
-| Portal (root Next.js app: dashboards, attendance, Office embed) | shipped |
+| Portal (dashboards, attendance, Office embed) | shipped |
 | Academics, admin, attendance, messaging, notifications, AI API modules | planned; manifests registered |
 | Flutter mobile shell | planned |
 
@@ -23,9 +25,9 @@ contract.
 
 ## What works today
 
-- **PostgreSQL schema** for the entire product (28 tables), with pgvector,
-  full-text search indexes, and constraints. Canonical SQL in
-  `backend/db/migrations/0001_init.sql`.
+- **PostgreSQL schema** for the entire product (40 tables), with pgvector,
+  full-text search indexes, triggers and constraints. Alembic is the schema
+  authority.
 - **FastAPI backend** with:
   - Separate student / lecturer / admin login portals (one JWT service, portal enforced).
   - Argon2id password hashing, 15-minute access tokens, rotating opaque refresh tokens
@@ -33,73 +35,92 @@ contract.
   - RBAC resolved from `roles` / `permissions` / `role_permissions`, enforced in
     dependencies at the API layer (not just the UI).
   - Login rate limiting, audit logging, request IDs, security headers.
-  - Student endpoints: own profile, own registered courses, own attendance summary placeholder.
-  - Lecturer endpoints: own courses, full course roster (ownership checked server-side).
-  - Admin endpoints: list/create/deactivate users, read audit log.
-- **Seed script**: 1 department, 3 courses, 2 lecturers, 40 students, registrations,
-  2 class reps, 1 admin. Every screen is demoable.
-- **Gateway tests**: route mounting, planned-module isolation and adapter
-  registration. They do not need Docker or Postgres.
-- **Office editor** (`agora-office/`): Documents (TipTap), Sheets (custom formula
-  engine), Slides (presenter mode), each a code-split module behind the module
-  gateway. Local storage or the API repository, selected by adaptation.
-- **Office engine** (`office-engine/`): stateless FastAPI conversion service with
-  native XLSX/PPTX and capability-gated ODF/PDF conversion.
-- **Mobile** (`mobile/`): placeholder for the Flutter student/lecturer shell;
-  the target feature-module layout is documented in `mobile/README.md`.
+  - Layered `auth` and `office` modules: schemas → router → service → repository → model.
+  - Office workspace endpoints for whole-workspace and per-file access.
+  - Health endpoints reporting active modules and registered adapters.
+- **Seed script**: 3 departments, 3 courses, 2 lecturers, 40 students,
+  registrations, 2 class reps, 1 admin, sample documents, versions and chunks.
+  Every screen is demoable, and the seed is safe to rerun.
+- **Contract tests**: route mounting, Office workspace shapes, security
+  primitives and Alembic-versus-model schema agreement. They do not need Docker
+  or PostgreSQL.
+- **Office editor** (`apps/office/`): Documents, Sheets (custom formula engine),
+  Slides (presenter mode), each a code-split module behind the module gateway.
+  Local storage or the API repository, selected by adaptation.
+- **Office engine** (`services/office-engine/`): stateless FastAPI conversion
+  service with native XLSX/PPTX and capability-gated ODF/PDF conversion.
+- **Mobile** (`apps/mobile/`): placeholder for the Flutter student/lecturer
+  shell; the target feature-module layout is documented in
+  `apps/mobile/README.md`.
 
 ## Stack choice (short)
 
-**Backend:** FastAPI + SQLAlchemy 2 (async) + PostgreSQL/pgvector + Redis. Python was
-chosen over NestJS for a one-developer build because the AI/RAG/OCR ecosystem
-(embeddings, PDF extraction, DeepSeek client) is richer, the code volume is lower, and
-async performance is ample for 15k–100k users. Everything is stateless; jobs and rotating
-codes move to Redis.
+**Backend:** FastAPI + SQLAlchemy 2 (async) + PostgreSQL/pgvector + Alembic +
+Redis. Python was chosen over NestJS for a one-developer build because the
+AI/RAG/OCR ecosystem (embeddings, PDF extraction, DeepSeek client) is richer,
+the code volume is lower, and async performance is ample for 15k–100k users.
+Everything is stateless; jobs and rotating codes move to Redis.
 
-**Client:** **Flutter**. One Dart codebase ships native Android, iOS (later), and desktop;
-it performs well on low-end Android hardware, supports SQLite-backed offline caching
-(`drift` in later phases), and compiles to a small download. Student and lecturer are
-separate entry points (`StudentApp` / `LecturerApp`) sharing models and the API client.
+**Portal:** Next.js App Router with TypeScript, built into the repository-root
+`.next` so the existing Vercel project keeps working.
+
+**Office:** React + Vite, with Documents, Sheets and Slides split into lazy
+chunks. Import/export runs through native OOXML handlers or the conversion
+engine depending on capability.
+
+**Client:** **Flutter**. One Dart codebase ships native Android, iOS (later), and
+desktop; it performs well on low-end Android hardware, supports SQLite-backed
+offline caching (`drift` in later phases), and compiles to a small download.
+Student and lecturer are separate entry points sharing models and the API
+client.
 
 **Assumptions (one line each):**
 - "Session" means academic session (e.g. `2025/2026`); semester is `first` / `second`.
 - Class rep is a per-course appointment (`class_reps`), not a global role.
-- DeepSeek has no embeddings endpoint; the AI wrapper keeps embeddings provider-agnostic
-  (default: local `bge-m3` / configurable), LLM calls go to DeepSeek. Phase 7.
-- Admin web app is scheduled for Phase 2 alongside documents; Phase 1 ships the admin
-  API and schema so it is not blocked.
-- Demo file storage is local-disk in dev; S3/R2 in deployment (Phase 2).
+- DeepSeek has no embeddings endpoint; the AI wrapper keeps embeddings
+  provider-agnostic (default: local `bge-m3` / configurable), LLM calls go to
+  DeepSeek.
+- Admin web app is scheduled for Phase 2 alongside documents; Phase 1 ships the
+  admin API and schema so it is not blocked.
+- Demo file storage is local-disk in dev; S3/R2 in deployment.
 
 ---
 
 ## Quick start (Windows PowerShell)
 
+Requires Node.js 20+ and Python 3.11+.
+
 ```powershell
 cd "C:\Users\Mike Edeimu\OneDrive\Belgeler\agora suite"
 Copy-Item .env.example .env
 
-# 1. Portal (root)
+# 1. Portal (apps/web, builds into the root .next)
 npm install
-npm run dev        # http://localhost:3000
+npm run dev                    # http://localhost:3000
 
 # 2. Office editor
-cd agora-office
-npm install
-npm run dev        # http://localhost:5173
+npm run office:dev             # http://localhost:5173
 
-# 3. Backend
-cd ..\backend
+# 3. API
+cd apps/api
 pip install -e ".[dev]"
-python -c "import asyncio; from app.core.db import run_migrations; asyncio.run(run_migrations('db/migrations'))"
+alembic upgrade head
 python -m app.seed
-uvicorn app.main:app --reload
+uvicorn app.main:app --reload  # http://localhost:8000/docs
 
-# 4. API docs
-start http://localhost:8000/docs
+# 4. Conversion engine (optional)
+cd ../../services/office-engine
+pip install -r requirements.txt
+python -m uvicorn app:app --port 8100
 ```
 
-The backend `Dockerfile` and `office-engine/Dockerfile` are the deployment
-inputs; `docker-compose.yml` is available for local orchestration.
+The API `Dockerfile`, `services/office-engine/Dockerfile` and
+`docker-compose.yml` are the deployment inputs. Compose starts PostgreSQL, runs
+`alembic upgrade head`, seeds demo data and launches the API and engine.
+
+```powershell
+docker compose up --build
+```
 
 Demo accounts (password for every seeded account: `AgoraDemo123!`):
 
@@ -109,65 +130,86 @@ Demo accounts (password for every seeded account: `AgoraDemo123!`):
 | Lecturer | `STF-CS-001` | Dr. Ada Obi, CSC 301 + CSC 305 |
 | Lecturer | `STF-CS-002` | Dr. Bala Musa, CSC 311 |
 | Student | `CSC/2023/001` | class rep for CSC 301 |
-| Student | `CSC/2023/002` | class rep for CSC 305 |
+| Student | `CSC/2023/005` | class rep for CSC 305 |
 
-Login is portal-specific: a student account cannot authenticate through the lecturer
-portal, and vice versa.
+Login is portal-specific: a student account cannot authenticate through the
+lecturer portal, and vice versa.
 
 ### Run the backend without Docker
 
-Requires Python 3.11+ and a PostgreSQL 16 database with the `vector` extension.
+Requires PostgreSQL 16 with the `vector` extension.
 
 ```powershell
-cd backend
+cd apps/api
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -e ".[dev]"
-Copy-Item ..\.env.example .env      # edit DATABASE_URL
-python -c "import asyncio; from app.core.db import run_migrations; asyncio.run(run_migrations('db/migrations'))"
+Copy-Item ..\..\.env.example .env      # edit DATABASE_URL
+alembic upgrade head
 python -m app.seed
 uvicorn app.main:app --reload
+```
+
+### Migrations
+
+Alembic owns every schema change. The baseline revision embeds the full
+PostgreSQL DDL because extensions, generated columns, HNSW/trigram indexes and
+triggers do not autogenerate faithfully. Do not edit an applied revision; add a
+new one.
+
+```powershell
+cd apps/api
+alembic revision --autogenerate -m "describe the change"
+alembic upgrade head
+alembic upgrade head --sql        # review offline SQL
+alembic downgrade -1
 ```
 
 ### Tests
 
 ```powershell
-cd backend
-pip install -e ".[dev]"
-pytest -q
+# API
+cd apps/api
+python -m pytest -q
+python -m ruff check .
+
+# Conversion engine
+cd ../../services/office-engine
+python -m pytest -q
 ```
 
-The gateway tests check route mounting, planned-module isolation and adapter
-registration. They do not need Docker or Postgres.
+API tests check route mounting, planned-module isolation, the Office workspace
+contract, password/token primitives and agreement between the Alembic baseline
+and SQLAlchemy metadata. They do not need Docker or PostgreSQL.
 
 ### Agora Office UI + engine
 
 ```powershell
-cd "agora-office"; npm install; npm run dev      # http://localhost:5173
-
-# Optional document engine (DOCX/ODT/PDF/ODF conversion)
-cd "..\office-engine"; pip install -r requirements.txt; .\start-engine.bat
-# http://localhost:8100/health
+npm run office:dev            # http://localhost:5173
+npm run office:build
+npm run office:sync           # refresh apps/web/public/office-app
 ```
 
 Native XLSX/PPTX import-export works without an office binary. Document
-conversion needs Apache OpenOffice or LibreOffice installed.
-See `docs/openoffice-assessment.md` for why the engine is used instead of
-porting the C++/UNO suite.
+conversion needs Apache OpenOffice or LibreOffice installed. See
+`docs/openoffice-assessment.md` for why the engine is used instead of porting
+the C++/UNO suite.
 
-Refresh the embedded Office copy served by the portal after changing the
-standalone editor:
+Browser parity checks (Edge plus `playwright-core`):
 
 ```powershell
-npm run office:sync
+cd apps/office
+node playtest.cjs
+node playtest-advanced.cjs
+node playtest-engine.cjs
 ```
 
 ### Mobile app (planned)
 
-`mobile/` currently contains only the placeholder `lib/` tree. The target
+`apps/mobile/` currently contains only the placeholder `lib/` tree. The target
 Flutter module layout, gateway and API contract are documented in
-`mobile/README.md`; `flutter create .` will generate the platform folders when
-implementation starts.
+`apps/mobile/README.md`; `flutter create .` will generate the platform folders
+when implementation starts.
 
 ---
 
@@ -175,61 +217,57 @@ implementation starts.
 
 ```
 agora suite/
-├─ src/                          Next.js portal (modular monolith)
-│  ├─ app/                       thin route wrappers
-│  ├─ core/gateway/              portal module + adapter gateway
-│  ├─ modules/<feature>/         portal feature modules
-│  ├─ components/                shared UI and layout
-│  └─ lib/                       shared state, seed, types
-├─ public/office-app/            built Office app served by the portal
-├─ package.json                  portal scripts and dependencies
-├─ next.config.ts                portal config
-├─ agora-office/                 React Office editor (Documents, Sheets, Slides)
-│  ├─ src/
-│  │  ├─ App.tsx                 thin shell; resolves home/editor from the registry
-│  │  ├─ core/gateway/           module registry, adapter gateway, defaults
-│  │  ├─ modules/                dashboard, documents, sheets, slides manifests
-│  │  ├─ components/icons.tsx
-│  │  ├─ lib/                    engine client, formula, storage, fonts, repository
-│  │  └─ types.ts
-│  ├─ playtest*.cjs              browser checks
-│  └─ dist/                      production build
-├─ backend/
-│  ├─ app/
-│  │  ├─ core/
-│  │  │  ├─ gateway/             module registry, adapter gateway, defaults
-│  │  │  ├─ config.py            settings (reads backend/.env)
-│  │  │  ├─ db.py                async engine, Base, lifespan
-│  │  │  ├─ security.py          JWT, hashing, rate limiting
-│  │  │  └─ ai_config.py         model prompts and limits
-│  │  ├─ modules/
-│  │  │  ├─ auth/                router + manifest (active)
-│  │  │  ├─ office/              router + manifest (active)
-│  │  │  └─ <planned>/           manifest only; mounts nothing
-│  │  ├─ api/v1.py               gateway-mounted v1 router
-│  │  ├─ models.py               SQLAlchemy models
-│  │  ├─ seed.py
-│  │  └─ main.py                 app assembly only
-│  ├─ db/migrations/             canonical SQL migrations
-│  └─ tests/                     gateway contract tests
-├─ office-engine/                FastAPI + headless OpenOffice/LibreOffice
-├─ mobile/                       Flutter shell placeholder
-├─ docs/                         roadmap, OpenOffice assessment, scaling
+├─ apps/
+│  ├─ web/                       Next.js portal (modular monolith)
+│  │  ├─ app/                    thin route wrappers
+│  │  ├─ core/gateway/           portal module + adapter gateway
+│  │  ├─ modules/<feature>/      portal feature modules
+│  │  ├─ components/             shared UI and layout
+│  │  ├─ lib/                    shared state, seed, types
+│  │  └─ public/office-app/      built Office app served by the portal
+│  ├─ office/                    React Office editor (Documents, Sheets, Slides)
+│  │  ├─ src/App.tsx             shell; resolves home/editor from the registry
+│  │  ├─ src/core/gateway/       registry, adapter gateway, defaults
+│  │  ├─ src/modules/            dashboard, documents, sheets, slides manifests
+│  │  ├─ src/lib/                engine client, formulas, storage, fonts, repository
+│  │  └─ playtest*.cjs           browser checks
+│  ├─ api/
+│  │  ├─ app/
+│  │  │  ├─ core/                config, database, security, gateway, logging
+│  │  │  ├─ models/              SQLAlchemy models by domain
+│  │  │  ├─ modules/<id>/        manifest, router, schemas, service, repository
+│  │  │  ├─ api/v1.py            gateway-mounted v1 router
+│  │  │  ├─ seed.py
+│  │  │  └─ main.py              app assembly only
+│  │  ├─ alembic/                migrations (baseline embeds the DDL)
+│  │  ├─ alembic.ini
+│  │  └─ tests/                  API, schema and security contracts
+│  └─ mobile/                    Flutter shell placeholder
+├─ services/office-engine/       FastAPI + headless OpenOffice/LibreOffice
+├─ docs/                         parity, portal, engine and scaling docs
+├─ scripts/sync-office.mjs
+├─ package.json                  npm workspaces and root scripts
+├─ vercel.json                   Vercel build configuration
+├─ docker-compose.yml
 ├─ ARCHITECTURE.md
 └─ .env.example
 ```
 
 ## Module contract
 
-The full contract, tables and recipes are in [ARCHITECTURE.md](ARCHITECTURE.md).
+The full contract, layers and recipes are in [ARCHITECTURE.md](ARCHITECTURE.md).
 In short:
 
-- Portal features are `src/modules/<id>/module.ts` manifests. `src/lib/nav.ts`
-  projects the registry into role-based navigation.
-- Office features are `src/modules/<id>/module.ts` manifests. The shell resolves
-  the home screen and editor from `moduleGateway`; editors stay code-split.
-- API features are `app/modules/<id>/module.py` manifests. Routers define no
-  prefix, the manifest owns it, and `app/api/v1.py` mounts the active modules.
+- Portal features are `apps/web/modules/<id>/module.ts` manifests.
+  `apps/web/lib/nav.ts` projects the registry into role-based navigation.
+- Office features are `apps/office/src/modules/<id>/module.ts` manifests. The
+  shell resolves the home screen and editor from `moduleGateway`; editors stay
+  code-split.
+- API features are `apps/api/app/modules/<id>/module.py` manifests. Routers
+  define no prefix, the manifest owns it, and `app/api/v1.py` mounts the active
+  modules.
+- API modules grow in layers: `schemas → router → service → repository → model`.
+  Business logic is not duplicated in routers.
 - External capabilities are adapters: `repository`, `engine`, `api`, `storage`
   in Office; `database`, `ai`, `office-engine`, `storage` in the API. Highest
   priority wins, and each module declares the adapters it requires.
@@ -238,12 +276,16 @@ In short:
 
 ## Security notes (NDPA)
 
-- Consent is recorded for location sharing (Phase 4); location is stored at
+- Consent is recorded for location sharing; location is stored at
   building/geofence granularity only, with `expires_at` auto-expiry.
-- Passwords are Argon2id. Refresh tokens are stored only as SHA-256 hashes.
-- Audit log records actor, action, entity, IP, user agent and metadata for privileged actions.
-- Student PII is never sent to the AI provider; prompts use opaque course/document IDs.
-- Delete requests cascade personal rows and anonymise audit references (Phase 5 retention job).
+- Passwords are Argon2id. Refresh tokens are stored only as SHA-256 hashes and
+  rotate on use, with reuse detection and family revocation.
+- Audit log records actor, action, entity, IP, user agent and metadata for
+  privileged actions.
+- Student PII is never sent to the AI provider; prompts use opaque
+  course/document IDs.
+- Delete requests cascade personal rows and anonymise audit references.
 
-See [ARCHITECTURE.md](ARCHITECTURE.md), `docs/scalability-and-upgrade-path.md`,
-and `docs/agora-office-ms-office-roadmap.md`.
+See [ARCHITECTURE.md](ARCHITECTURE.md),
+`docs/scalability-and-upgrade-path.md` and
+`docs/agora-office-ms-office-roadmap.md`.

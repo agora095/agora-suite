@@ -1,5 +1,11 @@
 # FINAL PROJECT SUMMARY: Agora — Complete E-Learning + Office Suite
 
+> **Layout note:** this document predates the `architecture-remodel` monorepo move.
+> `backend/` is now `apps/api/`, `agora-office/` is `apps/office/`,
+> `office-engine/` is `services/office-engine/`, the portal `src/` is
+> `apps/web/` and `public/office-app/` is `apps/web/public/office-app/`.
+> The analysis and decisions are kept as the historical record.
+
 ## Executive Summary
 
 **Agora** is a complete school portal for Nigerian universities that gives each role (lecturer, student, class rep, admin) its own interface, combined with **Agora Office**, a modern browser-based office productivity suite. The entire ecosystem is modular, stable, and designed for cheap operation (one VPS for 15,000 users, scaling to 100,000+).

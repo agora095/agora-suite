@@ -1,11 +1,11 @@
 # Agora portal architecture
 
-The portal lives at the repository root and is deployed independently. It is a
+The portal lives in `apps/web/` and is deployed independently from the repository root. It is a
 **modular monolith**: one Next.js deployment, but every product area is an
 independent module that plugs into the shared shell through two gateways.
 
 ```
-src/
+apps/web/
   app/                       # Next.js routes only — thin wrappers
   core/gateway/              # module registry + adapter gateway
   modules/
@@ -29,7 +29,7 @@ src/
 
 ## 1. Module contract
 
-Every feature lives in `src/modules/<id>/` and exports a manifest from
+Every feature lives in `apps/web/modules/<id>/` and exports a manifest from
 `module.ts`:
 
 ```ts
@@ -62,12 +62,12 @@ The manifest is the module's public contract:
 - `status` — `active`, `beta`, or `planned` (planned modules stay out of nav).
 - `enabledByDefault` — set `false` to keep the code shipped but hidden.
 
-Register the module once in `src/modules/index.ts`. Nothing else in the shell
+Register the module once in `apps/web/modules/index.ts`. Nothing else in the shell
 needs to change.
 
 ## 2. Navigation is derived, not hard-coded
 
-`src/lib/nav.ts` reads the registry:
+`apps/web/lib/nav.ts` reads the registry:
 
 ```ts
 export const NAV_CONFIG = Object.fromEntries(
@@ -89,7 +89,7 @@ const api = adapterGateway.resolve<ApiAdapter>("api");
 ```
 
 Default local-first adapters are registered in
-`src/core/gateway/defaults.ts`:
+`apps/web/core/gateway/defaults.ts`:
 
 | Kind | Default | Swap target |
 |---|---|---|
@@ -154,21 +154,21 @@ without maintaining a fork.
 
 The Office Suite is deliberately separate:
 
-- `src/modules/office/` — portal integration, access control and embed shell.
-- `public/office-app/` — built standalone Vite editor.
-- `agora-office/` — source for the editor.
-- `office-engine/` — optional FastAPI + LibreOffice conversion service.
+- `apps/web/modules/office/` — portal integration, access control and embed shell.
+- `apps/web/public/office-app/` — built standalone Vite editor.
+- `apps/office/` — source for the editor.
+- `services/office-engine/` — optional FastAPI + LibreOffice conversion service.
 
 The portal talks to the editor through the `office` adapter, so the editor can
 move to its own subdomain or deployment without changing the route.
 
 ## 7. Adding a feature
 
-1. Create `src/modules/<id>/module.ts` with a manifest.
+1. Create `apps/web/modules/<id>/module.ts` with a manifest.
 2. Add `components/`, `lib/` and `pages/` inside that folder as needed.
-3. Register the manifest in `src/modules/index.ts`.
-4. Add a thin route in `src/app/.../page.tsx` that renders the module page.
+3. Register the manifest in `apps/web/modules/index.ts`.
+4. Add a thin route in `apps/web/app/.../page.tsx` that renders the module page.
 5. Run `npx tsc --noEmit`, `npm run build` and the route smoke test.
 
-Keep shared UI in `components/ui`, shared state/types in `lib`, and everything
+Keep shared UI in `apps/web/components/ui`, shared state/types in `apps/web/lib`, and everything
 else inside the owning module.
