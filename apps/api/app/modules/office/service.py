@@ -34,6 +34,7 @@ class OfficeService:
         self, user: UserContext, workspace: OfficeWorkspace
     ) -> OfficeWorkspace:
         lecturer_id = await self._lecturer_id(user)
+        incoming = {file.id for file in workspace.files}
         saved: dict[str, OfficeFile] = {}
         for file in workspace.files:
             row = await self.repository.upsert(
@@ -42,6 +43,13 @@ class OfficeService:
                 file=file,
             )
             saved[file.id] = self.repository.to_schema(row)
+
+        # The workspace contract is a full snapshot: files removed in the
+        # browser must disappear on the server too, or they return on reload.
+        for row in await self.repository.list_files(lecturer_id):
+            if (row.client_id or str(row.id)) not in incoming:
+                await self.repository.soft_delete(row)
+
         await self.db.commit()
         return OfficeWorkspace(files=list(saved.values()))
 

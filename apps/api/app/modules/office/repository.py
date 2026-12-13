@@ -47,26 +47,31 @@ class OfficeRepository:
         created_by: str,
         file: OfficeFile,
     ) -> OfficeDocuments:
+        payload = file.model_dump(by_alias=True)
         row = await self.by_client_id(lecturer_id, file.id)
+        changed = True
         if row is None:
             row = OfficeDocuments(
                 client_id=file.id,
                 lecturer_id=lecturer_id,
                 title=file.name,
                 kind=file.kind,
-                content=file.model_dump(by_alias=True),
+                content=payload,
                 template="blank",
                 status="draft",
             )
             self.db.add(row)
         else:
+            # Autosave runs every 500 ms; only a real edit should add a version.
+            changed = row.content != payload
             row.title = file.name
             row.kind = file.kind
-            row.content = file.model_dump(by_alias=True)
+            row.content = payload
             row.updated_at = datetime.now(UTC)
 
         await self.db.flush()
-        await self._write_version(row, created_by, file)
+        if changed:
+            await self._write_version(row, created_by, payload)
         return row
 
     async def soft_delete(self, row: OfficeDocuments) -> None:
@@ -74,7 +79,7 @@ class OfficeRepository:
         await self.db.flush()
 
     async def _write_version(
-        self, row: OfficeDocuments, created_by: str, file: OfficeFile
+        self, row: OfficeDocuments, created_by: str, payload: dict
     ) -> None:
         current = await self.db.scalar(
             select(func.max(OfficeDocumentVersions.version_no)).where(
@@ -85,7 +90,7 @@ class OfficeRepository:
             OfficeDocumentVersions(
                 office_document_id=row.id,
                 version_no=(current or 0) + 1,
-                content=file.model_dump(by_alias=True),
+                content=payload,
                 created_by=created_by,
             )
         )
