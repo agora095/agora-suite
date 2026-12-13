@@ -1,6 +1,6 @@
 """Application settings.
 
-Settings are loaded from `apps/api/.env` first, then from the process
+Settings are loaded from `backend/api/.env` first, then from the process
 environment. The root `.env` remains the source for local Docker Compose.
 """
 from __future__ import annotations
@@ -12,7 +12,7 @@ from typing import Literal
 from pydantic import PostgresDsn
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-# apps/api/.env regardless of the process working directory.
+# backend/api/.env regardless of the process working directory.
 ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
 
 

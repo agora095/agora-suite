@@ -12,7 +12,7 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
-    // The embedded Office build is produced by apps/office.
+    // The embedded Office build is produced by frontend/office.
     "public/office-app/**",
   ]),
 ]);

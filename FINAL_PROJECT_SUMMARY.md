@@ -1,9 +1,9 @@
 # FINAL PROJECT SUMMARY: Agora — Complete E-Learning + Office Suite
 
 > **Layout note:** this document predates the `architecture-remodel` monorepo move.
-> `backend/` is now `apps/api/`, `agora-office/` is `apps/office/`,
-> `office-engine/` is `services/office-engine/`, the portal `src/` is
-> `apps/web/` and `public/office-app/` is `apps/web/public/office-app/`.
+> `backend/` is now `backend/api/`, `agora-office/` is `frontend/office/`,
+> `office-engine/` is `backend/office-engine/`, the portal `src/` is
+> `frontend/web/` and `public/office-app/` is `frontend/web/public/office-app/`.
 > The analysis and decisions are kept as the historical record.
 
 ## Executive Summary
@@ -138,7 +138,7 @@ agora suite/
 │  └─ vite.config.ts
 ├─ docs/                      # Architecture, ER diagrams
 ├─ .env.example               # Configuration template
-└─ docker-compose.yml         # PostgreSQL + Redis
+└─ backend/docker-compose.yml         # PostgreSQL + Redis
 ```
 
 ## Running the Complete Ecosystem

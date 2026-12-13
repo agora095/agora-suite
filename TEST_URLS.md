@@ -44,15 +44,15 @@
 
 ### If Vite server seems slow or stuck:
 1. Press `Ctrl+C` in the terminal where it's running
-2. Re-run: `cd "C:\Users\Mike Edeimu\OneDrive\Belgeler\agora suite\agora-office" && npm run dev`
+2. Re-run: `cd "C:\Users\Mike Edeimu\OneDrive\Belgeler\agora suite\frontend" && npm run office:dev`
 
 ### If you get module errors:
-1. Ensure you're in the correct directory: `cd "C:\Users\Mike Edeimu\OneDrive\Belgeler\agora suite\agora-office"`
+1. Ensure you're in the correct directory: `cd "C:\Users\Mike Edeimu\OneDrive\Belgeler\agora suite\frontend\office"`
 2. Dependencies are installed: `npm install` (already done)
 
 ### If you want to run the backend (Docker required):
 1. Install Docker Desktop
-2. Run: `cd "C:\Users\Mike Edeimu\OneDrive\Belgeler\agora suite" && docker compose up --build -d`
+2. Run: `cd "C:\Users\Mike Edeimu\OneDrive\Belgeler\agora suite" && docker compose -f backend/docker-compose.yml up --build -d`
 3. Wait for containers to start (2-5 minutes)
 4. Access at http://localhost:8000/docs
 
@@ -68,21 +68,22 @@
 ## Project Structure (for reference)
 ```
 agora suite/
-├─ agora-office/              # Running at http://localhost:5173
-│  └─ src/                    # React + Vite + Tailwind
-│     ├─ components/          # DocumentEditor, Spreadsheet, Slides
-│     ├─ styles/              # Tailwind design system
+├─ frontend/
+│  ├─ web/                    # Next.js portal at http://localhost:3000
+│  └─ office/                 # React + Vite Office at http://localhost:5173
+│     ├─ src/                 # editors, modules, lib
 │     └─ package.json
-├─ backend/                     # Would be at http://localhost:8000 (Docker)
-│  └─ app/                    # FastAPI + SQLAlchemy
-├─ docs/                      # Architecture, ER diagrams
+├─ backend/
+│  ├─ api/                    # FastAPI at http://localhost:8000 (Docker)
+│  └─ office-engine/          # conversion service at http://localhost:8100
+├─ docs/                      # Architecture, Office parity, ER notes
 └─ .env.example               # Configuration template
 ```
 
 ## Need Help?
 
 - **Frontend issues**: Check the Vite terminal output for errors
-- **Design questions**: The design system is in `apps/office/src/styles/`
+- **Design questions**: The design system is in `frontend/office/src/styles/`
 - **Integration questions**: The office suite shares user model with the e-learning backend
 
 The Agora Office suite is ready for immediate testing at http://localhost:5173!

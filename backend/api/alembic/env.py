@@ -1,6 +1,6 @@
 """Alembic environment for the Agora API.
 
-The database URL comes from application settings (``apps/api/.env`` or the
+The database URL comes from application settings (``backend/api/.env`` or the
 process environment), so migrations always run against the same database the
 API uses. Alembic owns every schema change; the application never calls
 ``Base.metadata.create_all``.

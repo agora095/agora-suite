@@ -12,7 +12,7 @@ changing the database. All demo passwords are ``AgoraDemo123!`` and are hashed
 with Argon2id at runtime.
 
 Run:
-  cd apps/api
+  cd backend/api
   alembic upgrade head
   python -m app.seed
 """

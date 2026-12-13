@@ -12,13 +12,13 @@ App Router and TypeScript.
 
 | Deployable | Folder | Responsibility |
 |---|---|---|
-| Portal | `apps/web/` | role-based academic portal, attendance, Office embed |
-| Office editor | `apps/office/` | documents, spreadsheets, presentations |
-| API | `apps/api/` | FastAPI modular monolith: auth, Office, planned domain modules |
-| Conversion engine | `services/office-engine/` | stateless OOXML/ODF/PDF conversion service |
-| Mobile shell | `apps/mobile/` | Flutter student/lecturer app (planned) |
+| Portal | `frontend/web/` | role-based academic portal, attendance, Office embed |
+| Office editor | `frontend/office/` | documents, spreadsheets, presentations |
+| API | `backend/api/` | FastAPI modular monolith: auth, Office, planned domain modules |
+| Conversion engine | `backend/office-engine/` | stateless OOXML/ODF/PDF conversion service |
+| Mobile shell | `mobile/` | Flutter student/lecturer app (planned) |
 
-The portal serves the built Office app from `apps/web/public/office-app` and
+The portal serves the built Office app from `frontend/web/public/office-app` and
 talks to the API over HTTP. Each deployable can be released, scaled or replaced
 on its own schedule.
 
@@ -28,7 +28,10 @@ on its own schedule.
 
 ```
 agora suite/
-├─ apps/
+├─ frontend/
+│  ├─ package.json               npm workspaces and frontend scripts
+│  ├─ package-lock.json
+│  ├─ vercel.json                portal deployment configuration
 │  ├─ web/                       Next.js portal (App Router, TypeScript)
 │  │  ├─ app/                    thin route wrappers and layouts
 │  │  ├─ core/gateway/           portal module + adapter gateway
@@ -42,6 +45,8 @@ agora suite/
 │  │  ├─ src/modules/            dashboard, documents, sheets, slides
 │  │  ├─ src/lib/                engine client, formulas, storage, fonts, repository
 │  │  └─ playtest*.cjs           browser parity checks
+│  └─ scripts/sync-office.mjs    rebuild helper for the embedded Office copy
+├─ backend/
 │  ├─ api/                       FastAPI modular monolith
 │  │  ├─ app/
 │  │  │  ├─ main.py              assembly: settings, middleware, health
@@ -54,14 +59,11 @@ agora suite/
 │  │  ├─ alembic.ini
 │  │  ├─ tests/                  API, schema and security contracts
 │  │  └─ pyproject.toml
-│  └─ mobile/                    Flutter shell placeholder
-├─ services/
-│  └─ office-engine/             FastAPI + headless OpenOffice/LibreOffice
+│  ├─ office-engine/             FastAPI + headless OpenOffice/LibreOffice
+│  └─ docker-compose.yml         local PostgreSQL, API and engine
+├─ mobile/                       Flutter shell placeholder
 ├─ docs/                         portal, Office parity, engine and scaling docs
-├─ scripts/sync-office.mjs       rebuild helper for the embedded Office copy
-├─ package.json                  npm workspaces and root scripts
-├─ vercel.json                   portal deployment configuration
-├─ docker-compose.yml            local PostgreSQL, API and engine
+├─ .github/workflows/ci.yml
 ├─ ARCHITECTURE.md
 └─ .env.example
 ```
@@ -120,29 +122,29 @@ Rules:
 
 ---
 
-## Portal (`apps/web/`)
+## Portal (`frontend/web/`)
 
-The portal is a Next.js App Router application. Route files under `apps/web/app/`
-are thin wrappers; each product area lives in `apps/web/modules/<feature>/` with
+The portal is a Next.js App Router application. Route files under `frontend/web/app/`
+are thin wrappers; each product area lives in `frontend/web/modules/<feature>/` with
 its own components, logic and manifest.
 
-- Module registry: `apps/web/core/gateway/`
-- Navigation projection: `apps/web/lib/nav.ts`
-- Shared UI: `apps/web/components/ui`, `apps/web/components/layout`
-- Shared state and types: `apps/web/lib`
-- Office embed: `apps/web/modules/office/` and `apps/web/public/office-app/`
+- Module registry: `frontend/web/core/gateway/`
+- Navigation projection: `frontend/web/lib/nav.ts`
+- Shared UI: `frontend/web/components/ui`, `frontend/web/components/layout`
+- Shared state and types: `frontend/web/lib`
+- Office embed: `frontend/web/modules/office/` and `frontend/web/public/office-app/`
 
-Register a portal module in `apps/web/modules/index.ts`; navigation and page
+Register a portal module in `frontend/web/modules/index.ts`; navigation and page
 titles update from the registry. `NEXT_PUBLIC_AGORA_MODULES` limits a deployment
 to a subset. Full detail: [docs/portal-architecture.md](docs/portal-architecture.md).
 
-The portal builds into the repository-root `.next` through
-`distDir: "../../.next"`, so the existing Vercel project keeps detecting the
-output without changing its root directory.
+The portal builds into `frontend/.next` through
+`distDir: "../.next"`, so Vercel detects the output when its project root is
+`frontend/`.
 
 ---
 
-## Office editor (`apps/office/`)
+## Office editor (`frontend/office/`)
 
 The React shell (`src/App.tsx`) resolves the home screen and the editor from
 `moduleGateway`. Editors stay code-split: Dashboard, DocEditor, SheetEditor and
@@ -157,8 +159,8 @@ SlidesEditor are separate chunks loaded on demand.
 | `sheets` | `sheet` | workbook UI, formula engine, CSV/XLSX/ODS | `SheetEditor.js` |
 | `slides` | `slides` | deck editor, themes, presenter mode, PPTX | `SlidesEditor.js` |
 
-Registration lives in `apps/office/src/modules/index.ts`; manifests live in
-`apps/office/src/modules/<id>/module.ts`. `VITE_OFFICE_MODULES=a,b` restricts a build to an
+Registration lives in `frontend/office/src/modules/index.ts`; manifests live in
+`frontend/office/src/modules/<id>/module.ts`. `VITE_OFFICE_MODULES=a,b` restricts a build to an
 allow-list.
 
 ### Adapters
@@ -173,13 +175,13 @@ allow-list.
 Resolution is highest `priority` first, then registration order. Features call
 `adapterGateway.require<EngineAdapter>('engine')`; no feature imports
 `lib/engine.ts` directly. A new vendor is a registration in
-`apps/office/src/core/gateway/defaults.ts`, not a feature rewrite.
+`frontend/office/src/core/gateway/defaults.ts`, not a feature rewrite.
 
 ### Adding an Office module
 
-1. Create `apps/office/src/modules/<id>/module.ts` with `defineModule({...})`.
-2. Put components under `apps/office/src/modules/<id>/components/`.
-3. Register the manifest in `apps/office/src/modules/index.ts`.
+1. Create `frontend/office/src/modules/<id>/module.ts` with `defineModule({...})`.
+2. Put components under `frontend/office/src/modules/<id>/components/`.
+3. Register the manifest in `frontend/office/src/modules/index.ts`.
 4. If it introduces a file kind, add it to `FileKind` and the dashboard filters.
 
 No shell edit is required: the dashboard quick cards come from
@@ -187,7 +189,7 @@ No shell edit is required: the dashboard quick cards come from
 
 ---
 
-## API (`apps/api/`)
+## API (`backend/api/`)
 
 The API is a modular monolith: one FastAPI process and one PostgreSQL database,
 with each feature owning its router, schemas, service, repository and models.
@@ -275,7 +277,7 @@ Alembic is the schema authority. The application never calls
 schema already exists.
 
 ```
-apps/api/alembic/
+backend/api/alembic/
 ├─ env.py
 ├─ script.py.mako
 └─ versions/0001_initial_schema.py
@@ -287,7 +289,7 @@ partial indexes do not autogenerate faithfully. Later revisions should use
 normal Alembic operations.
 
 ```powershell
-cd apps/api
+cd backend/api
 alembic upgrade head
 python -m app.seed
 alembic revision --autogenerate -m "describe the change"
@@ -326,7 +328,7 @@ creating parallel structures.
 
 ---
 
-## Conversion engine (`services/office-engine/`)
+## Conversion engine (`backend/office-engine/`)
 
 A stateless FastAPI service on port 8100. It reports available capabilities at
 `/health`; the Office UI hides conversions the service cannot perform. Apache
@@ -336,7 +338,7 @@ horizontally or replaced by a hosted adapter.
 
 ---
 
-## Mobile (`apps/mobile/`)
+## Mobile (`mobile/`)
 
 The Flutter client is a placeholder in this branch. Its target layout mirrors
 the portal and API module ids, with the same gateway idea in Dart:
@@ -348,7 +350,7 @@ lib/
 └─ features/<feature>/    one folder per module (attendance, academics, ...)
 ```
 
-See `apps/mobile/README.md`.
+See `mobile/README.md`.
 
 ---
 
@@ -373,23 +375,22 @@ See `apps/mobile/README.md`.
 ## Verification
 
 ```powershell
-# Portal
+# Frontend (portal + Office)
+cd frontend
 npm install
 npm run typecheck
-npm run build                  # writes the repository-root .next
-
-# Office editor
+npm run build                  # writes frontend/.next
 npm run office:build
-npm run office:sync            # refresh apps/web/public/office-app
+npm run office:sync            # refresh web/public/office-app
 
 # API
-cd apps/api
+cd ../backend/api
 python -m pytest -q
 python -m ruff check .
 alembic upgrade head --sql     # offline migration review
 
 # Conversion engine
-cd services/office-engine
+cd ../office-engine
 python -m pytest -q
 ```
 
@@ -399,7 +400,7 @@ SQLAlchemy metadata. They do not require a running database. PostgreSQL
 integration tests require Docker or a local PostgreSQL 16 instance with the
 `vector` extension.
 
-The root `package.json` pins the Linux native binaries for Turbopack, Tailwind
+The `frontend/package.json` pins the Linux native binaries for Turbopack, Tailwind
 and lightningcss as optional dependencies. Without them, a lockfile generated on
 Windows omits the platform packages and `npm ci` fails on Linux (CI and Vercel).
 
@@ -407,14 +408,14 @@ Windows omits the platform packages and `npm ci` fails on Linux (CI and Vercel).
 
 ## Deploy flow
 
-1. **Portal**: Vercel builds the repository root with `npm run build`, which
-   delegates to `@agora/web` and emits `.next`. `vercel.json` pins the framework
-   and commands.
+1. **Portal**: set the Vercel project root to `frontend/`. Vercel runs
+   `npm run build`, which delegates to `@agora/web` and emits `frontend/.next`.
+   `frontend/vercel.json` pins the framework and commands.
 2. **Office**: `npm run office:build`, then `npm run office:sync` copies the
-   build into `apps/web/public/office-app` before the portal build.
-3. **API**: deploy `apps/api/`; run `alembic upgrade head` on startup, point
+   build into `frontend/web/public/office-app` before the portal build.
+3. **API**: deploy `backend/api/`; run `alembic upgrade head` on startup, point
    `OFFICE_ENGINE_URL` at the engine and set `DATABASE_URL` / `JWT_SECRET`.
-4. **Conversion engine**: deploy `services/office-engine/` independently.
+4. **Conversion engine**: deploy `backend/office-engine/` independently.
 5. Portal, API and engine are released independently from the same repository.
    Modules stay behind their gateways; no deployable imports another feature's
    internals.

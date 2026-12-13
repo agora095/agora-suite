@@ -2,13 +2,14 @@
 /node_modules
 node_modules/
 /.next/
+/frontend/.next/
 /out/
 /build
 next-env.d.ts
 *.tsbuildinfo
 .vite/
-apps/office/dist/
-apps/office/playtest-shots/
+frontend/office/dist/
+frontend/office/playtest-shots/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
@@ -39,18 +40,18 @@ build/
 # --- Data ---
 *.db
 *.sqlite3
-apps/api/uploads/
+backend/api/uploads/
 
 # --- Flutter / Dart ---
-apps/mobile/.dart_tool/
-apps/mobile/.packages
-apps/mobile/build/
-apps/mobile/.flutter-plugins
-apps/mobile/.flutter-plugins-dependencies
-apps/mobile/pubspec.lock
-apps/mobile/ios/Pods/
-apps/mobile/android/.gradle/
-apps/mobile/android/local.properties
+mobile/.dart_tool/
+mobile/.packages
+mobile/build/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/pubspec.lock
+mobile/ios/Pods/
+mobile/android/.gradle/
+mobile/android/local.properties
 
 # --- Editors / OS ---
 .vscode/

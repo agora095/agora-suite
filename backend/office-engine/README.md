@@ -17,7 +17,7 @@ soffice --headless  (Apache OpenOffice or LibreOffice)
 ```
 
 The UI never embeds or ports OpenOffice's C++/UNO/VCL code. That code is a
-desktop application with no web/WASM target; see `../docs/openoffice-assessment.md`.
+desktop application with no web/WASM target; see `../../docs/openoffice-assessment.md`.
 
 ## Why an engine instead of a port
 
@@ -118,7 +118,7 @@ filesystem, and be restarted or recreated periodically.
 ## Tests
 
 ```powershell
-cd office-engine
+cd backend/office-engine
 python -m pytest -q
 ```
 
@@ -129,7 +129,7 @@ No OpenOffice binary is required for these.
 Frontend integration:
 
 ```powershell
-cd agora-office
+cd frontend/office
 node playtest-engine.cjs
 ```
 

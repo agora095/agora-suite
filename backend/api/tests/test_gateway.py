@@ -10,7 +10,7 @@ from app.core.gateway import adapter_gateway, module_gateway
 def test_env_file_is_api_env():
     assert ENV_FILE.name == ".env"
     assert ENV_FILE.parent.name == "api"
-    assert ENV_FILE.parent.parent.name == "apps"
+    assert ENV_FILE.parent.parent.name == "backend"
     assert settings.app_name == "Agora API"
 
 

@@ -67,7 +67,7 @@ class FeatureModule {
 ```
 
 `main.dart` registers features in one place, exactly like
-`agora-office/src/modules/index.ts` and `backend/app/modules/__init__.py`.
+`frontend/office/src/modules/index.ts` and `backend/api/app/modules/__init__.py`.
 Planned features register with `ModuleStatus.planned` and contribute no routes.
 A build can restrict features with `--dart-define=AGORA_MODULES=attendance,auth`.
 

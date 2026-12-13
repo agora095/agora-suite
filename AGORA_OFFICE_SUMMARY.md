@@ -195,7 +195,7 @@ The office suite is built on top of the Agora e-learning foundation:
 ### Ready to Run
 ```bash
 # Start the development server
-cd C:\Users\Mike Edeimu\OneDrive\Belgeler\agora suite\agora-office
+cd C:\Users\Mike Edeimu\OneDrive\Belgeler\agora suite\frontend
 npm run dev
 
 # Access at http://localhost:5173

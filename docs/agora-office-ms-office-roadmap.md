@@ -1,9 +1,9 @@
 # Agora Office: A Source-Grounded Roadmap to a Credible, Globally Capable Office Suite
 
 > **Layout note:** this document predates the `architecture-remodel` monorepo move.
-> `backend/` is now `apps/api/`, `agora-office/` is `apps/office/`,
-> `office-engine/` is `services/office-engine/`, the portal `src/` is
-> `apps/web/` and `public/office-app/` is `apps/web/public/office-app/`.
+> `backend/` is now `backend/api/`, `agora-office/` is `frontend/office/`,
+> `office-engine/` is `backend/office-engine/`, the portal `src/` is
+> `frontend/web/` and `public/office-app/` is `frontend/web/public/office-app/`.
 > The analysis and decisions are kept as the historical record.
 
 **Status:** Working roadmap  
@@ -49,7 +49,7 @@ Agora Office can become a credible alternative to Microsoft Office for the workf
 | 6 | **High** | localStorage quota failures are caught and logged, then ignored; the UI still reports "Saved". A full browser can silently lose a lecturer's work. | `src/lib/storage.ts:78–83`, `src/App.tsx` save path |
 | 7 | **High** | Slide JSON import accepts arbitrary slide objects, and titles/bodies are rendered with `dangerouslySetInnerHTML`. A crafted `.json` file can execute script in the app origin. | `App.tsx:220–223`, `SlidesEditor.tsx:701,719` |
 | 8 | **High** | The conversion engine is unauthenticated, has no job queue, allows two concurrent conversions, trusts localhost CORS defaults, and accepts 25 MB uploads. | `office-engine/app.py:41–44,179,223` |
-| 9 | **Medium–High** | The portal service worker uses a fixed `agora-v1` cache and serves `office-app` assets cache-first. `office:sync` does not bump the cache, so users can keep running an old Office build. | `agora/public/sw.js:2,41–50`, `scripts/sync-office.mjs` |
+| 9 | **Medium–High** | The portal service worker uses a fixed `agora-v1` cache and serves `office-app` assets cache-first. `office:sync` does not bump the cache, so users can keep running an old Office build. | `agora/public/sw.js:2,41–50`, `frontend/scripts/sync-office.mjs` |
 | 10 | **Medium** | Document pagination is not measured: page count is `1 + manual page breaks`. Formula coverage is roughly 42 functions with a 5,000-cell range cap; no dates, lookups, cross-sheet references, or dynamic arrays. PPTX export is structurally valid but not a desktop layout engine. | `DocEditor.tsx:215`, `formula.ts:581`, `SlidesEditor.tsx` |
 
 ### Recommended sequence
@@ -312,7 +312,7 @@ The office backend is the weakest part of the stack. It is a skeleton that canno
 
 ### 4.8 Portal integration, PWA, and deployment
 
-**What works.** The portal `/office` page is a client component that checks the current role, denies students with a clear screen, and embeds `/office-app/index.html` full-screen for lecturers. It passes the signed-in lecturer's name via `?name=`, and the Office dashboard greets that name. The Office app is built into the portal by `scripts/sync-office.mjs`, so one deployment serves both.
+**What works.** The portal `/office` page is a client component that checks the current role, denies students with a clear screen, and embeds `/office-app/index.html` full-screen for lecturers. It passes the signed-in lecturer's name via `?name=`, and the Office dashboard greets that name. The Office app is built into the portal by `frontend/scripts/sync-office.mjs`, so one deployment serves both.
 
 **What is fragile.**
 
@@ -1016,7 +1016,7 @@ Use this table to scope pull requests. Each row is a unit of work, not a mandate
 | `backend/db/migrations/` | Initial schema | New migration, backfill, indexes, constraints | 0–1 | High |
 | `agora/src/app/office/page.tsx` | Portal embed/gate | Token handoff via `postMessage`; origin validation; role refresh | 1 | High: cross-origin auth |
 | `agora/public/sw.js` | Portal service worker | Build-hash cache; Office asset strategy; update prompt | 0/4 | Medium |
-| `agora/scripts/sync-office.mjs` | Build/publish Office | Build stamp; cache busting; smoke test; rollback artifact | 0 | Medium |
+| `agora/frontend/scripts/sync-office.mjs` | Build/publish Office | Build stamp; cache busting; smoke test; rollback artifact | 0 | Medium |
 | `playtest*.cjs` | Manual E2E | Convert to CI Playwright specs; offline, quota, conflict, RBAC, mobile | 0–4 | Medium |
 
 **PR strategy.** Keep changes small and reversible. Phase 0 security fixes should be separate PRs from schema changes. Phase 1 persistence should land behind a feature flag (`VITE_OFFICE_SYNC`) so local mode remains usable while the API is stabilized. Phase 2 fidelity work should be driven by fixture failures, not by a feature checklist.

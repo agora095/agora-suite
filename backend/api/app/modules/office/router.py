@@ -77,7 +77,7 @@ async def engine() -> dict[str, Any]:
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail={
                 "error": str(exc),
-                "hint": "Start the Office engine (services/office-engine/start-engine.bat) "
+                "hint": "Start the Office engine (backend/office-engine/start-engine.bat) "
                 "or register a different office-engine adapter.",
             },
         ) from exc

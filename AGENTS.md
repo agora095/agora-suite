@@ -19,22 +19,23 @@ module boundaries.
 
 | Path | What lives there |
 |---|---|
-| `apps/web/` | Next.js App Router portal (`@agora/web`) |
-| `apps/office/` | React + Vite Office editor (`@agora/office`) |
-| `apps/api/` | FastAPI API, SQLAlchemy models, Alembic migrations |
-| `services/office-engine/` | stateless document conversion service |
-| `apps/mobile/` | Flutter shell placeholder |
+| `frontend/web/` | Next.js App Router portal (`@agora/web`) |
+| `frontend/office/` | React + Vite Office editor (`@agora/office`) |
+| `backend/api/` | FastAPI API, SQLAlchemy models, Alembic migrations |
+| `backend/office-engine/` | stateless document conversion service |
+| `mobile/` | Flutter shell placeholder |
 | `docs/` | portal architecture, Office parity, engine and scaling notes |
-| `scripts/sync-office.mjs` | copies the Office build into `apps/web/public/office-app` |
+| `frontend/scripts/sync-office.mjs` | copies the Office build into `frontend/web/public/office-app` |
 
 ## Commands
 
-Run npm commands from the repository root.
+Run npm commands from `frontend/`.
 
 ```powershell
+cd frontend
 npm install
 npm run dev                  # portal on :3000
-npm run build                # portal build into the root .next
+npm run build                # portal build into frontend/.next
 npm run typecheck
 npm run lint
 npm run office:dev           # Office on :5173
@@ -42,8 +43,10 @@ npm run office:build
 npm run office:sync
 ```
 
+From the repository root:
+
 ```powershell
-cd apps/api
+cd backend/api
 pip install -e ".[dev]"
 alembic upgrade head
 python -m app.seed
@@ -53,7 +56,7 @@ python -m ruff check .
 ```
 
 ```powershell
-cd services/office-engine
+cd backend/office-engine
 python -m pytest -q
 ```
 
@@ -78,14 +81,14 @@ python -m pytest -q
   `alembic revision --autogenerate -m "..."`, then review the generated SQL.
 - The baseline revision intentionally embeds PostgreSQL DDL for extensions,
   generated columns, HNSW/trigram indexes and triggers. Preserve that.
-- Keep `apps/api/tests/test_schema_contract.py` green when adding models.
+- Keep `backend/api/tests/test_schema_contract.py` green when adding models.
 - `app/seed.py` is idempotent demo data only; it assumes `alembic upgrade head`
   has run.
 
 ## Product constraints
 
 - Preserve portal behaviour, attendance logic, seed accounts and test selectors.
-- The Office build in `apps/web/public/office-app` is tracked on purpose. Do not
+- The Office build in `frontend/web/public/office-app` is tracked on purpose. Do not
   add it to `.gitignore`.
 - Keep the warm-white visual language: no excessive purple, green emphasis or
   gradients.
@@ -96,8 +99,9 @@ python -m pytest -q
 
 ## Deployment
 
-- Vercel builds the repository root with `npm run build`. `apps/web/next.config.ts`
-  sets `distDir: "../../.next"` so the existing project still detects output.
-- API and engine deploy from `apps/api/` and `services/office-engine/`.
-- `docker-compose.yml` runs PostgreSQL, `alembic upgrade head`, the seed, the API
+- Vercel project root is `frontend/`. It runs `npm run build`;
+  `frontend/web/next.config.ts` sets `distDir: "../.next"` so Vercel detects
+  `frontend/.next`.
+- API and engine deploy from `backend/api/` and `backend/office-engine/`.
+- `backend/docker-compose.yml` runs PostgreSQL, `alembic upgrade head`, the seed, the API
   and the engine for local integration work.

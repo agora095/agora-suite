@@ -14,18 +14,18 @@ records it explicitly so it is a choice, not an accident.
 React editors (Documents · Sheets · Slides)
         │  (components only speak to typed data + repository)
         ▼
-  apps/office/src/lib/repository.ts   ← storage seam (localStorage now, API later)
-  apps/office/src/lib/formula.ts      ← pure, testable formula engine
-  apps/office/src/lib/engine.ts       ← document engine client (HTTP)
+  frontend/office/src/lib/repository.ts   ← storage seam (localStorage now, API later)
+  frontend/office/src/lib/formula.ts      ← pure, testable formula engine
+  frontend/office/src/lib/engine.ts       ← document engine client (HTTP)
         │
         ▼
-  services/office-engine (FastAPI, stateless, :8100)
+  backend/office-engine (FastAPI, stateless, :8100)
         │
         ▼
   soffice --headless (AOO/LibreOffice)  +  openpyxl / python-pptx
 ```
 
-The Agora backend (`apps/api/`) is a separate FastAPI service with a modular
+The Agora backend (`backend/api/`) is a separate FastAPI service with a modular
 router layout (`app/modules/*`, `app/api/v1.py`) and an active, layered Office
 module with `OfficeDocuments` / `OfficeDocumentVersions` models.
 
@@ -36,7 +36,7 @@ module with `OfficeDocuments` / `OfficeDocumentVersions` models.
 | Area | Why it scales | Upgrade cost |
 |---|---|---|
 | **Formula engine** (`lib/formula.ts`) | Pure functions, no React/DOM, dependency-tracked, cycle-safe. Functions can be added one `case` at a time. | Low — additive |
-| **Office engine** (`services/office-engine/app.py`) | Stateless FastAPI; scales horizontally behind a load balancer; native XLSX/PPTX paths need no binary. | Low |
+| **Office engine** (`backend/office-engine/app.py`) | Stateless FastAPI; scales horizontally behind a load balancer; native XLSX/PPTX paths need no binary. | Low |
 | **Type model** (`types.ts`) | Single source of truth for Doc/Sheet/Slides/Elements/Rules. New fields are additive and optional. | Low |
 | **Sheet & slide data** | Plain JSON (cells map, slides array, elements list) — trivially serializable and versionable. | Low |
 | **Backend modules** | `app/modules/{academics,attendance,auth,...}` + one v1 router. Office is already an active module. | Low |
@@ -44,7 +44,7 @@ module with `OfficeDocuments` / `OfficeDocumentVersions` models.
 ## 3. Seams we added specifically to avoid lock-in
 
 ### 3.1 Storage repository (added)
-`apps/office/src/lib/repository.ts` defines `OfficeRepository { load, save }` with:
+`frontend/office/src/lib/repository.ts` defines `OfficeRepository { load, save }` with:
 - `LocalRepository` — schema-versioned localStorage
 - `ApiRepository` — talks to `/api/v1/office/files` with a bearer token
 - `getRepository()` — chooses based on `VITE_API_URL`
@@ -54,18 +54,18 @@ backend is: set `VITE_API_URL`, call `setTokenProvider(...)` after login.
 **No component rewrite required.**
 
 ### 3.2 Schema versioning + migration (added)
-`apps/office/src/lib/storage.ts` persists `{ version, files }` and runs `migrateFile()` on
+`frontend/office/src/lib/storage.ts` persists `{ version, files }` and runs `migrateFile()` on
 load. Older bare-array payloads still load. Future shape changes are a new
 `if` block, not a data wipe.
 
 ### 3.3 Document schema in one place (added)
-`apps/office/src/components/documents/editor/config.ts` defines the entire document schema
+`frontend/office/src/components/documents/editor/config.ts` defines the entire document schema
 (StarterKit + text style + tables + images + page break). Adding a feature
 (e.g. comments, footnotes, track-changes marks) is a new extension in this
 file, not edits scattered through the toolbar.
 
 ### 3.4 Engine client isolation (already present)
-All conversion/import/export lives in `apps/office/src/lib/engine.ts`. Swapping AOO for
+All conversion/import/export lives in `frontend/office/src/lib/engine.ts`. Swapping AOO for
 LibreOffice, or adding a UNO bridge later, is a client + service change.
 
 ### 3.5 Code-split editors (added)
@@ -126,7 +126,7 @@ Sheets and Slides remain structured JSON and evolve independently.
 
 1. **Done:** repository seam + schema versioning.
 2. **Done:** documents migrated to Tiptap with TipTap JSON (§4).
-3. **Done:** `apps/api/app/modules/office/` exposes `/api/v1/office/files`
+3. **Done:** `backend/api/app/modules/office/` exposes `/api/v1/office/files`
    (whole workspace plus per-file endpoints) and stores documents, sheets and
    slides as `OfficeFile` snapshots. Set `VITE_API_URL` and call
    `setTokenProvider()` after login.

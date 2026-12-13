@@ -30,12 +30,13 @@ services:
 
   api:
     build:
-      context: ./apps/api
+      context: ./api
     env_file:
-      - .env
+      - ../.env
     environment:
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-agora}:${POSTGRES_PASSWORD:-agora}@db:5432/${POSTGRES_DB:-agora}
       REDIS_URL: redis://redis:6379/0
+      OFFICE_ENGINE_URL: http://office-engine:8100
     ports:
       - "8000:8000"
     depends_on:
@@ -54,7 +55,7 @@ services:
   #   docker compose --profile office up -d office-engine
   office-engine:
     build:
-      context: ./services/office-engine
+      context: ./office-engine
     profiles: ["office"]
     ports:
       - "8100:8100"

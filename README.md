@@ -5,10 +5,10 @@ backend and a Flutter mobile shell. It is built as a modular monolith from one
 repository, following `docs/Agora_Technical_Architecture_Blueprint_Python_Edition.pdf`.
 
 **Monorepo, independently deployable surfaces.** The Next.js portal lives in
-`apps/web`, the React Office editor in `apps/office`, the FastAPI backend in
-`apps/api`, the conversion service in `services/office-engine` and the mobile
-shell in `apps/mobile`. The portal serves the Office build from
-`apps/web/public/office-app`.
+`frontend/web`, the React Office editor in `frontend/office`, the FastAPI backend in
+`backend/api`, the conversion service in `backend/office-engine` and the mobile
+shell in `mobile`. The portal serves the Office build from
+`frontend/web/public/office-app`.
 
 Start with [ARCHITECTURE.md](ARCHITECTURE.md) for the module, layer and adapter
 contracts.
@@ -44,14 +44,14 @@ contracts.
 - **Contract tests**: route mounting, Office workspace shapes, security
   primitives and Alembic-versus-model schema agreement. They do not need Docker
   or PostgreSQL.
-- **Office editor** (`apps/office/`): Documents, Sheets (custom formula engine),
+- **Office editor** (`frontend/office/`): Documents, Sheets (custom formula engine),
   Slides (presenter mode), each a code-split module behind the module gateway.
   Local storage or the API repository, selected by adaptation.
-- **Office engine** (`services/office-engine/`): stateless FastAPI conversion
+- **Office engine** (`backend/office-engine/`): stateless FastAPI conversion
   service with native XLSX/PPTX and capability-gated ODF/PDF conversion.
-- **Mobile** (`apps/mobile/`): placeholder for the Flutter student/lecturer
+- **Mobile** (`mobile/`): placeholder for the Flutter student/lecturer
   shell; the target feature-module layout is documented in
-  `apps/mobile/README.md`.
+  `mobile/README.md`.
 
 ## Stack choice (short)
 
@@ -61,8 +61,8 @@ AI/RAG/OCR ecosystem (embeddings, PDF extraction, DeepSeek client) is richer,
 the code volume is lower, and async performance is ample for 15k–100k users.
 Everything is stateless; jobs and rotating codes move to Redis.
 
-**Portal:** Next.js App Router with TypeScript, built into the repository-root
-`.next` so the existing Vercel project keeps working.
+**Portal:** Next.js App Router with TypeScript, built into `frontend/.next`.
+The Vercel project root is `frontend/`.
 
 **Office:** React + Vite, with Documents, Sheets and Slides split into lazy
 chunks. Import/export runs through native OOXML handlers or the conversion
@@ -94,32 +94,31 @@ Requires Node.js 20+ and Python 3.11+.
 cd "C:\Users\Mike Edeimu\OneDrive\Belgeler\agora suite"
 Copy-Item .env.example .env
 
-# 1. Portal (apps/web, builds into the root .next)
+# 1. Frontend: portal + Office editor
+cd frontend
 npm install
 npm run dev                    # http://localhost:3000
-
-# 2. Office editor
 npm run office:dev             # http://localhost:5173
 
-# 3. API
-cd apps/api
+# 2. API
+cd ../backend/api
 pip install -e ".[dev]"
 alembic upgrade head
 python -m app.seed
 uvicorn app.main:app --reload  # http://localhost:8000/docs
 
-# 4. Conversion engine (optional)
-cd ../../services/office-engine
+# 3. Conversion engine (optional)
+cd ../office-engine
 pip install -r requirements.txt
 python -m uvicorn app:app --port 8100
 ```
 
-The API `Dockerfile`, `services/office-engine/Dockerfile` and
-`docker-compose.yml` are the deployment inputs. Compose starts PostgreSQL, runs
+The API `Dockerfile`, `backend/office-engine/Dockerfile` and
+`backend/docker-compose.yml` are the deployment inputs. Compose starts PostgreSQL, runs
 `alembic upgrade head`, seeds demo data and launches the API and engine.
 
 ```powershell
-docker compose up --build
+docker compose -f backend/docker-compose.yml up --build
 ```
 
 Demo accounts (password for every seeded account: `AgoraDemo123!`):
@@ -140,7 +139,7 @@ lecturer portal, and vice versa.
 Requires PostgreSQL 16 with the `vector` extension.
 
 ```powershell
-cd apps/api
+cd backend/api
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -e ".[dev]"
@@ -158,7 +157,7 @@ triggers do not autogenerate faithfully. Do not edit an applied revision; add a
 new one.
 
 ```powershell
-cd apps/api
+cd backend/api
 alembic revision --autogenerate -m "describe the change"
 alembic upgrade head
 alembic upgrade head --sql        # review offline SQL
@@ -169,12 +168,12 @@ alembic downgrade -1
 
 ```powershell
 # API
-cd apps/api
+cd backend/api
 python -m pytest -q
 python -m ruff check .
 
 # Conversion engine
-cd ../../services/office-engine
+cd ../office-engine
 python -m pytest -q
 ```
 
@@ -185,9 +184,10 @@ and SQLAlchemy metadata. They do not need Docker or PostgreSQL.
 ### Agora Office UI + engine
 
 ```powershell
+cd frontend
 npm run office:dev            # http://localhost:5173
 npm run office:build
-npm run office:sync           # refresh apps/web/public/office-app
+npm run office:sync           # refresh web/public/office-app
 ```
 
 Native XLSX/PPTX import-export works without an office binary. Document
@@ -198,7 +198,7 @@ the C++/UNO suite.
 Browser parity checks (Edge plus `playwright-core`):
 
 ```powershell
-cd apps/office
+cd frontend/office
 node playtest.cjs
 node playtest-advanced.cjs
 node playtest-engine.cjs
@@ -206,9 +206,9 @@ node playtest-engine.cjs
 
 ### Mobile app (planned)
 
-`apps/mobile/` currently contains only the placeholder `lib/` tree. The target
+`mobile/` currently contains only the placeholder `lib/` tree. The target
 Flutter module layout, gateway and API contract are documented in
-`apps/mobile/README.md`; `flutter create .` will generate the platform folders
+`mobile/README.md`; `flutter create .` will generate the platform folders
 when implementation starts.
 
 ---
@@ -217,38 +217,41 @@ when implementation starts.
 
 ```
 agora suite/
-├─ apps/
-│  ├─ web/                       Next.js portal (modular monolith)
-│  │  ├─ app/                    thin route wrappers
-│  │  ├─ core/gateway/           portal module + adapter gateway
-│  │  ├─ modules/<feature>/      portal feature modules
-│  │  ├─ components/             shared UI and layout
-│  │  ├─ lib/                    shared state, seed, types
-│  │  └─ public/office-app/      built Office app served by the portal
-│  ├─ office/                    React Office editor (Documents, Sheets, Slides)
-│  │  ├─ src/App.tsx             shell; resolves home/editor from the registry
-│  │  ├─ src/core/gateway/       registry, adapter gateway, defaults
-│  │  ├─ src/modules/            dashboard, documents, sheets, slides manifests
-│  │  ├─ src/lib/                engine client, formulas, storage, fonts, repository
-│  │  └─ playtest*.cjs           browser checks
-│  ├─ api/
+├─ frontend/
+│  ├─ package.json                 npm workspaces and frontend scripts
+│  ├─ package-lock.json
+│  ├─ vercel.json                  Vercel config (root directory = frontend)
+│  ├─ web/                         Next.js portal
+│  │  ├─ app/                     thin route wrappers
+│  │  ├─ core/gateway/            portal module + adapter gateway
+│  │  ├─ modules/<feature>/       portal feature modules
+│  │  ├─ components/              shared UI and layout
+│  │  ├─ lib/                     shared state, seed, types
+│  │  └─ public/office-app/       built Office app served by the portal
+│  ├─ office/                      React Office editor
+│  │  ├─ src/App.tsx              shell; resolves home/editor from the registry
+│  │  ├─ src/core/gateway/        registry, adapter gateway, defaults
+│  │  ├─ src/modules/             dashboard, documents, sheets, slides
+│  │  ├─ src/lib/                 engine client, formulas, storage, fonts
+│  │  └─ playtest*.cjs            browser checks
+│  └─ scripts/sync-office.mjs      copy the Office build into the portal
+├─ backend/
+│  ├─ api/                         FastAPI modular monolith
 │  │  ├─ app/
-│  │  │  ├─ core/                config, database, security, gateway, logging
-│  │  │  ├─ models/              SQLAlchemy models by domain
-│  │  │  ├─ modules/<id>/        manifest, router, schemas, service, repository
-│  │  │  ├─ api/v1.py            gateway-mounted v1 router
+│  │  │  ├─ core/                 config, database, security, gateway, logging
+│  │  │  ├─ models/               SQLAlchemy models by domain
+│  │  │  ├─ modules/<id>/         manifest, router, schemas, service, repository
+│  │  │  ├─ api/v1.py             gateway-mounted v1 router
 │  │  │  ├─ seed.py
-│  │  │  └─ main.py              app assembly only
-│  │  ├─ alembic/                migrations (baseline embeds the DDL)
+│  │  │  └─ main.py               app assembly only
+│  │  ├─ alembic/                 migrations (baseline embeds the DDL)
 │  │  ├─ alembic.ini
-│  │  └─ tests/                  API, schema and security contracts
-│  └─ mobile/                    Flutter shell placeholder
-├─ services/office-engine/       FastAPI + headless OpenOffice/LibreOffice
-├─ docs/                         parity, portal, engine and scaling docs
-├─ scripts/sync-office.mjs
-├─ package.json                  npm workspaces and root scripts
-├─ vercel.json                   Vercel build configuration
-├─ docker-compose.yml
+│  │  └─ tests/                   API, schema and security contracts
+│  ├─ office-engine/               FastAPI + headless OpenOffice/LibreOffice
+│  └─ docker-compose.yml
+├─ mobile/                         Flutter shell placeholder
+├─ docs/                           parity, portal, engine and scaling docs
+├─ .github/workflows/ci.yml
 ├─ ARCHITECTURE.md
 └─ .env.example
 ```
@@ -258,12 +261,12 @@ agora suite/
 The full contract, layers and recipes are in [ARCHITECTURE.md](ARCHITECTURE.md).
 In short:
 
-- Portal features are `apps/web/modules/<id>/module.ts` manifests.
-  `apps/web/lib/nav.ts` projects the registry into role-based navigation.
-- Office features are `apps/office/src/modules/<id>/module.ts` manifests. The
+- Portal features are `frontend/web/modules/<id>/module.ts` manifests.
+  `frontend/web/lib/nav.ts` projects the registry into role-based navigation.
+- Office features are `frontend/office/src/modules/<id>/module.ts` manifests. The
   shell resolves the home screen and editor from `moduleGateway`; editors stay
   code-split.
-- API features are `apps/api/app/modules/<id>/module.py` manifests. Routers
+- API features are `backend/api/app/modules/<id>/module.py` manifests. Routers
   define no prefix, the manifest owns it, and `app/api/v1.py` mounts the active
   modules.
 - API modules grow in layers: `schemas → router → service → repository → model`.

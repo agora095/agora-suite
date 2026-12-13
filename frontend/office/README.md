@@ -129,7 +129,7 @@ charts/tables on slides, collaborative presenting.
 ## Verification
 
 ```powershell
-cd agora-office
+cd frontend/office
 node playtest.cjs            # 18 core checks
 node playtest-advanced.cjs   # 34 advanced editor checks
 node playtest-engine.cjs     # 10 engine integration checks (engine on :8100)
@@ -141,7 +141,7 @@ messages; they are not app errors and do not affect editing. Engine service
 tests:
 
 ```powershell
-cd office-engine
+cd ../../backend/office-engine
 python -m pytest -q          # 5 tests (no office binary required)
 ```
 
@@ -153,7 +153,7 @@ reports that instead of failing silently.
 ## Project layout
 
 ```
-agora-office/
+frontend/office/
 ├─ src/
 │  ├─ App.tsx                  thin shell: registry-resolved home/editor
 │  ├─ core/gateway/            module registry, adapter gateway, defaults

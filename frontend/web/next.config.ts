@@ -1,9 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // Build into the workspace root so the existing Vercel project keeps
-  // detecting `.next` while the Next.js application lives in `apps/web`.
-  distDir: "../../.next",
+  // Build into the frontend workspace root so Vercel (root = frontend/)
+  // detects `.next` while the Next.js application lives in `web/`.
+  distDir: "../.next",
   cacheComponents: true,
   partialPrefetching: true,
   experimental: {
