@@ -399,6 +399,10 @@ SQLAlchemy metadata. They do not require a running database. PostgreSQL
 integration tests require Docker or a local PostgreSQL 16 instance with the
 `vector` extension.
 
+The root `package.json` pins the Linux native binaries for Turbopack, Tailwind
+and lightningcss as optional dependencies. Without them, a lockfile generated on
+Windows omits the platform packages and `npm ci` fails on Linux (CI and Vercel).
+
 ---
 
 ## Deploy flow
