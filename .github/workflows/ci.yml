@@ -13,6 +13,9 @@ jobs:
   web:
     name: Portal and Office
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,17 +26,23 @@ jobs:
       - run: npm run typecheck
       - name: Build
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set +e
           npm run build 2>&1 | tee build.log
           status=${PIPESTATUS[0]}
           if [ "$status" -ne 0 ]; then
+            tail -n 150 build.log > build-error.txt
             {
               echo "### Portal build failed"
               echo '```'
-              tail -n 120 build.log
+              cat build-error.txt
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
+            gh issue create \
+              --title "CI build failure ${GITHUB_SHA::7}" \
+              --body-file build-error.txt || true
           fi
           exit "$status"
 
