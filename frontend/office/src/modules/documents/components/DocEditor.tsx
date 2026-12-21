@@ -170,6 +170,7 @@ export function DocEditor({ file, saveState, engine, onChange, onBack, onRename,
   const [tableCols, setTableCols] = useState(3)
   const [tableHeader, setTableHeader] = useState(true)
   const [outlineOpen, setOutlineOpen] = useState(false)
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   // Word-like ribbon, design, review and view state
   const [tab, setTab] = useState<DocumentTab>('home')
@@ -1022,6 +1023,7 @@ export function DocEditor({ file, saveState, engine, onChange, onBack, onRename,
           {saveState === 'saving' ? 'Saving…' : saveState === 'dirty' ? 'Unsaved changes' : 'Saved'}
         </span>
         <div className="spacer" style={{ flex: 1 }} />
+        <div className="topbar-actions">
         <button className="btn icon ghost" onClick={() => editor?.chain().focus().undo().run()} aria-label="Undo" title="Undo"><Icon name="undo" size={16} /></button>
         <button className="btn icon ghost" onClick={() => editor?.chain().focus().redo().run()} aria-label="Redo" title="Redo"><Icon name="redo" size={16} /></button>
         <button className="btn icon ghost" onClick={() => setFindOpen(true)} aria-label="Find and replace" title="Find & replace"><Icon name="replace" size={16} /></button>
@@ -1063,7 +1065,39 @@ export function DocEditor({ file, saveState, engine, onChange, onBack, onRename,
         <button className="btn primary" onClick={() => { persist(editor); toast('Document saved') }}>
           <Icon name="save" size={15} /> Save
         </button>
+        </div>
+        <button
+          className="btn icon ghost mobile-more-btn"
+          onClick={() => setMobileMenuOpen(true)}
+          aria-label="More actions"
+          aria-expanded={mobileMenuOpen}
+        >
+          <Icon name="more" size={18} />
+        </button>
       </div>
+
+      {mobileMenuOpen && (
+        <>
+          <div className="mobile-menu-scrim" onClick={() => setMobileMenuOpen(false)} />
+          <div className="mobile-menu" role="menu" aria-label="Document actions">
+            <button role="menuitem" onClick={() => { setMobileMenuOpen(false); editor?.chain().focus().undo().run() }}><Icon name="undo" size={16} /> Undo</button>
+            <button role="menuitem" onClick={() => { setMobileMenuOpen(false); editor?.chain().focus().redo().run() }}><Icon name="redo" size={16} /> Redo</button>
+            <button role="menuitem" onClick={() => { setMobileMenuOpen(false); setFindOpen(true) }}><Icon name="replace" size={16} /> Find &amp; replace</button>
+            <button role="menuitem" onClick={() => { setMobileMenuOpen(false); setOutlineOpen((v) => !v) }}><Icon name="outline" size={16} /> Outline</button>
+            <button role="menuitem" onClick={() => { setMobileMenuOpen(false); setTemplatesOpen(true) }}><Icon name="template" size={16} /> Templates</button>
+            <button role="menuitem" onClick={() => { setMobileMenuOpen(false); setSetupDraft(settings); setSetupOpen(true) }}><Icon name="headerFooter" size={16} /> Page setup</button>
+            <button role="menuitem" onClick={() => { setMobileMenuOpen(false); importRef.current?.click() }}><Icon name="upload" size={16} /> Import file</button>
+            <button role="menuitem" onClick={() => { setMobileMenuOpen(false); persist(editor); toast('Document saved') }}><Icon name="save" size={16} /> Save document</button>
+            <div className="sep" />
+            {canExport('pdf') && <button role="menuitem" onClick={() => { setMobileMenuOpen(false); void exportWithEngine('pdf') }}><Icon name="print" size={16} /> Export PDF</button>}
+            {canExport('docx') && <button role="menuitem" onClick={() => { setMobileMenuOpen(false); void exportWithEngine('docx') }}><Icon name="doc" size={16} /> Export DOCX</button>}
+            {canExport('odt') && <button role="menuitem" onClick={() => { setMobileMenuOpen(false); void exportWithEngine('odt') }}><Icon name="doc" size={16} /> Export ODT</button>}
+            <button role="menuitem" onClick={() => { setMobileMenuOpen(false); exportDoc() }}><Icon name="doc" size={16} /> Word (.doc)</button>
+            <button role="menuitem" onClick={() => { setMobileMenuOpen(false); setTimeout(() => window.print(), 60) }}><Icon name="print" size={16} /> Print / PDF</button>
+            <button role="menuitem" onClick={() => { setMobileMenuOpen(false); exportHTML() }}><Icon name="download" size={16} /> Export HTML</button>
+          </div>
+        </>
+      )}
 
       <DocRibbon
         editor={editor}

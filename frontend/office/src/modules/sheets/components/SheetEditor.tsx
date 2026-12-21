@@ -76,6 +76,7 @@ export function SheetEditor({ file, saveState, engine, onChange, onBack, onRenam
   const [cfRuleType, setCfRuleType] = useState<'solid' | 'colorScale' | 'dataBar'>('solid')
   const [histTick, setHistTick] = useState(0)
   const [exportOpen, setExportOpen] = useState(false)
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   const fileInput = useRef<HTMLInputElement>(null)
   const wrapRef = useRef<HTMLDivElement>(null)
@@ -833,6 +834,7 @@ export function SheetEditor({ file, saveState, engine, onChange, onBack, onRenam
           {saveState === 'saving' ? 'Saving…' : saveState === 'dirty' ? 'Unsaved changes' : 'Saved'}
         </span>
         <div style={{ flex: 1 }} />
+        <div className="topbar-actions">
         <button className="btn icon ghost" onClick={undo} aria-label="Undo" title="Undo (Ctrl+Z)"><Icon name="undo" size={16} /></button>
         <button className="btn icon ghost" onClick={redo} aria-label="Redo" title="Redo (Ctrl+Y)"><Icon name="redo" size={16} /></button>
         <div className="menu-wrap">
@@ -852,7 +854,34 @@ export function SheetEditor({ file, saveState, engine, onChange, onBack, onRenam
         <button className="btn outline" onClick={() => fileInput.current?.click()}><Icon name="upload" size={15} /> Import</button>
         <input ref={fileInput} type="file" accept=".csv,.xlsx,.ods,text/csv" style={{ display: 'none' }} onChange={(e) => { void importCSV(e.target.files); e.target.value = '' }} />
         <button className="btn primary" onClick={() => toast('Spreadsheet saved')}><Icon name="save" size={15} /> Save</button>
+        </div>
+        <button
+          className="btn icon ghost mobile-more-btn"
+          onClick={() => setMobileMenuOpen(true)}
+          aria-label="More actions"
+          aria-expanded={mobileMenuOpen}
+        >
+          <Icon name="more" size={18} />
+        </button>
       </div>
+
+      {mobileMenuOpen && (
+        <>
+          <div className="mobile-menu-scrim" onClick={() => setMobileMenuOpen(false)} />
+          <div className="mobile-menu" role="menu" aria-label="Spreadsheet actions">
+            <button role="menuitem" onClick={() => { setMobileMenuOpen(false); undo() }}><Icon name="undo" size={16} /> Undo</button>
+            <button role="menuitem" onClick={() => { setMobileMenuOpen(false); redo() }}><Icon name="redo" size={16} /> Redo</button>
+            <button role="menuitem" onClick={() => { setMobileMenuOpen(false); exportCSV() }}><Icon name="download" size={16} /> Export CSV</button>
+            {engine && <button role="menuitem" onClick={() => { setMobileMenuOpen(false); void exportXlsx() }}><Icon name="sheet" size={16} /> Export XLSX</button>}
+            {engine?.engine.available && engine.capabilities.convert.includes('ods') && (
+              <button role="menuitem" onClick={() => { setMobileMenuOpen(false); void exportOds() }}><Icon name="sheet" size={16} /> Export ODS</button>
+            )}
+            <div className="sep" />
+            <button role="menuitem" onClick={() => { setMobileMenuOpen(false); fileInput.current?.click() }}><Icon name="upload" size={16} /> Import file</button>
+            <button role="menuitem" onClick={() => { setMobileMenuOpen(false); toast('Spreadsheet saved') }}><Icon name="save" size={16} /> Save spreadsheet</button>
+          </div>
+        </>
+      )}
 
       <div className="toolbar">
         <div className="toolgroup">

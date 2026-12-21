@@ -68,6 +68,11 @@ cannot perform.
 - Agora attendance shortcut: CSC 301 sheet with 12 students, live percentages,
   75% at-risk highlighting
 
+### Mobile & touch
+- Editors adapt to phone widths: compact topbars with a **More** action menu, swipeable single-row toolbars, full-width document pages, horizontal sheet grid, and a slide filmstrip with the design panel as a bottom sheet
+- Dashboard, sheets, slides, modals and side panels use safe-area padding, 40px+ touch targets and 16px form controls to avoid mobile zoom
+- Portal embeds the optimized Office build at `/office-app`
+
 ### Documents (vs Word)
 - **Word-style ribbon tabs:** Home, Insert, Design, Layout, References, Review, View
 - **Home:** cut/copy/paste, format painter, font family + size (grow/shrink), bold/italic/underline/strikethrough, text + highlight colour, super/subscript, change case, clear formatting
@@ -132,6 +137,7 @@ cd frontend/office
 node playtest.cjs            # 18 core checks
 node playtest-advanced.cjs   # 34 advanced editor checks
 node playtest-word.cjs       # Word-equivalence checks (ribbon, styles, TOC, footnotes, comments, views)
+node playtest-mobile.cjs     # phone layout checks (390px: portal embed, editors, drawers, menus)
 node playtest-engine.cjs     # 8 engine integration checks (engine on :8100)
 ```
 

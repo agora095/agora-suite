@@ -145,7 +145,8 @@ export function SlidesEditor({ file, saveState, engine, onChange, onBack, onRena
   const [editingId, setEditingId] = useState<string | null>(null)
   const [notesOpen, setNotesOpen] = useState(false)
   const [sorter, setSorter] = useState(false)
-  const [inspectorOpen, setInspectorOpen] = useState(true)
+  const [inspectorOpen, setInspectorOpen] = useState(() => (typeof window === 'undefined' ? true : window.innerWidth > 1100))
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const canvasRef = useRef<HTMLDivElement>(null)
   const imageInput = useRef<HTMLInputElement>(null)
   const bgImageInput = useRef<HTMLInputElement>(null)
@@ -495,6 +496,7 @@ export function SlidesEditor({ file, saveState, engine, onChange, onBack, onRena
           {saveState === 'saving' ? 'Saving…' : saveState === 'dirty' ? 'Unsaved changes' : 'Saved'}
         </span>
         <div style={{ flex: 1 }} />
+        <div className="topbar-actions">
         <button className="btn ghost" onClick={() => importRef.current?.click()} disabled={importing}>
           <Icon name="upload" size={15} /> <span className="hide-sm">{importing ? 'Importing…' : 'Import'}</span>
         </button>
@@ -515,8 +517,32 @@ export function SlidesEditor({ file, saveState, engine, onChange, onBack, onRena
         )}
         <button className="btn ghost" onClick={exportJSON}><Icon name="download" size={15} /> <span className="hide-sm">JSON</span></button>
         <button className="btn outline" onClick={() => window.print()}><Icon name="print" size={15} /> PDF</button>
-        <button className="btn primary" onClick={startPresent}><Icon name="play" size={15} /> Present</button>
+        </div>
+        <button className="btn primary topbar-present" onClick={startPresent}><Icon name="play" size={15} /> Present</button>
+        <button
+          className="btn icon ghost mobile-more-btn"
+          onClick={() => setMobileMenuOpen(true)}
+          aria-label="More actions"
+          aria-expanded={mobileMenuOpen}
+        >
+          <Icon name="more" size={18} />
+        </button>
       </div>
+
+      {mobileMenuOpen && (
+        <>
+          <div className="mobile-menu-scrim" onClick={() => setMobileMenuOpen(false)} />
+          <div className="mobile-menu" role="menu" aria-label="Presentation actions">
+            <button role="menuitem" onClick={() => { setMobileMenuOpen(false); importRef.current?.click() }}><Icon name="upload" size={16} /> Import file</button>
+            <button role="menuitem" onClick={() => { setMobileMenuOpen(false); setSorter((v) => !v) }}><Icon name="grid" size={16} /> {sorter ? 'Back to canvas' : 'Slide sorter'}</button>
+            {engine && <button role="menuitem" onClick={() => { setMobileMenuOpen(false); void exportPptx() }}><Icon name="slides" size={16} /> Export PPTX</button>}
+            <button role="menuitem" onClick={() => { setMobileMenuOpen(false); exportJSON() }}><Icon name="download" size={16} /> Export JSON</button>
+            <div className="sep" />
+            <button role="menuitem" onClick={() => { setMobileMenuOpen(false); window.print() }}><Icon name="print" size={16} /> Print / PDF</button>
+            <button role="menuitem" onClick={() => { setMobileMenuOpen(false); setInspectorOpen(true) }}><Icon name="palette" size={16} /> Design panel</button>
+          </div>
+        </>
+      )}
 
       <div className="toolbar">
         <div className="toolgroup">
@@ -788,6 +814,9 @@ export function SlidesEditor({ file, saveState, engine, onChange, onBack, onRena
           </div>
         )}
 
+        {inspectorOpen && (
+          <button className="inspector-scrim" aria-label="Close design panel" onClick={() => setInspectorOpen(false)} />
+        )}
         {inspectorOpen && (
           <aside className="slide-inspector" aria-label="Design inspector">
             <div className="inspector-head">

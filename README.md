@@ -46,6 +46,8 @@ contracts.
   or PostgreSQL.
 - **Office editor** (`frontend/office/`): Documents, Sheets (custom formula engine),
   Slides (presenter mode), each a code-split module behind the module gateway.
+  Phone layouts use compact topbars/menus, swipeable toolbars, full-width document
+  pages, a horizontal sheet grid and a bottom-sheet slide inspector.
   Local storage or the API repository, selected by adaptation.
 - **Office engine** (`backend/office-engine/`): stateless FastAPI conversion
   service with native XLSX/PPTX and capability-gated ODF/PDF conversion.
