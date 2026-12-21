@@ -3,8 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "postinstall": "npm --prefix frontend install",
     "dev": "npm --prefix frontend run dev",
     "build": "node vercel-build.mjs",
+    "vercel-build": "node vercel-build.mjs",
     "start": "npm --prefix frontend run start",
     "typecheck": "npm --prefix frontend run typecheck",
     "office:dev": "npm --prefix frontend run office:dev",
