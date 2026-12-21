@@ -408,9 +408,12 @@ Windows omits the platform packages and `npm ci` fails on Linux (CI and Vercel).
 
 ## Deploy flow
 
-1. **Portal**: set the Vercel project root to `frontend/`. Vercel runs
-   `npm run build`, which delegates to `@agora/web` and emits `frontend/.next`.
-   `frontend/vercel.json` pins the framework and commands.
+1. **Portal**: Vercel can use either project root:
+   - **Root Directory = `frontend`** (recommended): `frontend/vercel.json` runs
+     `npm run build` and emits `frontend/.next`.
+   - **Root Directory = repository root**: the root `vercel.json` runs
+     `npm --prefix frontend install` and `node vercel-build.mjs`, which builds
+     the frontend workspace and copies `.next` to the repo root for Vercel.
 2. **Office**: `npm run office:build`, then `npm run office:sync` copies the
    build into `frontend/web/public/office-app` before the portal build.
 3. **API**: deploy `backend/api/`; run `alembic upgrade head` on startup, point
