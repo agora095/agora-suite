@@ -6,12 +6,12 @@ engine for document fidelity.
 
 ```powershell
 # UI
-cd "C:\Users\Mike Edeimu\OneDrive\Belgeler\agora suite\agora-office"
+cd "C:\Users\Mike Edeimu\OneDrive\Belgeler\agora suite\frontend\office"
 npm install
 npm run dev
 
 # Engine (optional; native XLSX/PPTX work without it)
-cd ..\office-engine
+cd ..\..\backend\office-engine
 pip install -r requirements.txt
 .\start-engine.bat
 ```
@@ -48,7 +48,7 @@ repository (localStorage | Agora API)        engine (HTTP :8100)
 
 Apache OpenOffice is a C++/UNO/VCL desktop suite with no web build; it cannot be
 ported into this UI. It is used where it is strongest: conversion and PDF/ODF.
-See `../docs/openoffice-assessment.md` for the source inspection.
+See `../../docs/openoffice-assessment.md` for the source inspection.
 
 Important format fact: **Apache OpenOffice imports DOCX/XLSX/PPTX but only
 exports PDF, ODF and legacy `.doc/.xls/.ppt`.** LibreOffice (the fork) can also
@@ -69,22 +69,21 @@ cannot perform.
   75% at-risk highlighting
 
 ### Documents (vs Word)
-- Page setup: A4/Letter, portrait/landscape, three margin presets
-- Header, footer, page numbers, manual page breaks and page count
-- Body/H1–H3/Quote, five font families, seven sizes
-- Bold, italic, underline, strikethrough, text/highlight colour, super/subscript
-- Lists, indent/outdent, four alignments, five line-spacing presets
-- Tables (configurable), add/delete rows and columns, merge cells
-- Images (2.5 MB inline), links, horizontal rules
-- Undo/redo, find & replace with count + match case, word/char/page count
-- Document outline (H1–H3) with jump-to-heading
-- Five templates (notes, assignment, report, minutes, blank)
-- Import DOCX/ODT/DOC/RTF via the engine; export **PDF/DOCX/ODT via the engine**
-- Fallback exports: Word-compatible `.doc`, HTML, Print/PDF
-- Shortcuts: Ctrl/Cmd+S, F, K, Ctrl+Enter page break
+- **Word-style ribbon tabs:** Home, Insert, Design, Layout, References, Review, View
+- **Home:** cut/copy/paste, format painter, font family + size (grow/shrink), bold/italic/underline/strikethrough, text + highlight colour, super/subscript, change case, clear formatting
+- **Styles:** Body, Title, Subtitle, Heading 1?3, Quote, Caption, No spacing
+- **Paragraph:** bullets, numbering, list + paragraph indent, four alignments, five line-spacing presets, paragraph spacing presets
+- **Design:** four document themes, page colour, page borders, watermark, paragraph spacing
+- **Layout:** page size/orientation/margins, one to three columns, hyphenation, line numbers, page breaks
+- **Insert:** cover pages (three layouts), shapes (six kinds + colours + labels), editable text boxes (simple/callout/note), date & time, symbols, horizontal rule, comments, header/footer setup
+- **References:** generated Table of Contents (insert + update from headings with page numbers), footnotes (insert, edit, delete, listed at the page foot), captions with numbering
+- **Review:** word count dialog (pages, words, characters, paragraphs, reading time), comments with sidebar and delete, read-only mode with unlock, read aloud (Web Speech)
+- **View:** print layout, web layout, read mode, ruler, gridlines, navigation pane, zoom in/out/100%
+- **Tables & media:** configurable tables with add/delete rows/columns and merge, inline images, links, manual page breaks
+- **Files:** find & replace with count + match case, document outline, five templates, import DOCX/ODT/DOC/RTF via the engine, export PDF/DOCX/ODT via the engine, Word-compatible `.doc`, HTML (including TOC, footnotes, watermark), Print/PDF, autosave
+- **Shortcuts:** Ctrl/Cmd+S, F, K, Ctrl+Enter page break; Escape exits read mode
 
-Still missing: track changes, comments, footnotes, equations, columns,
-citations, mail merge, true Word pagination/repeating headers.
+Still missing: track changes, equations, citations/bibliography, mail merge, image text wrap, true Word pagination/repeating headers, and DOCX round-trip fidelity for the new shapes, text boxes, comments and footnotes.
 
 ### Sheets (vs Excel)
 - Multi-sheet workbook: add, switch, rename, delete
@@ -132,7 +131,8 @@ charts/tables on slides, collaborative presenting.
 cd frontend/office
 node playtest.cjs            # 18 core checks
 node playtest-advanced.cjs   # 34 advanced editor checks
-node playtest-engine.cjs     # 10 engine integration checks (engine on :8100)
+node playtest-word.cjs       # Word-equivalence checks (ribbon, styles, TOC, footnotes, comments, views)
+node playtest-engine.cjs     # 8 engine integration checks (engine on :8100)
 ```
 
 The core and advanced suites pass. When the optional engine is not running,

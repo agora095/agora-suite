@@ -9,6 +9,15 @@ export interface DocSettings {
   header: string
   footer: string
   showPageNumbers: boolean
+  theme?: 'academic' | 'modern' | 'classic' | 'compact'
+  pageColor?: string
+  pageBorder?: 'none' | 'thin' | 'double' | 'thick'
+  watermark?: string
+  columns?: 1 | 2 | 3
+  paragraphSpacing?: 'compact' | 'normal' | 'relaxed'
+  lineNumbers?: boolean
+  hyphenation?: boolean
+  readOnly?: boolean
 }
 
 export interface DocData {

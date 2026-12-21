@@ -6,7 +6,16 @@ import Image from '@tiptap/extension-image'
 import { TableKit } from '@tiptap/extension-table'
 import Superscript from '@tiptap/extension-superscript'
 import Subscript from '@tiptap/extension-subscript'
-import { PageBreak } from './extensions'
+import {
+  CommentMark,
+  Footnote,
+  HeadingIndent,
+  PageBreak,
+  ParagraphIndent,
+  Shape,
+  TableOfContents,
+  TextBox,
+} from './extensions'
 
 /**
  * The document schema. Kept in one place so the editor, the AI features and
@@ -15,9 +24,12 @@ import { PageBreak } from './extensions'
 export function buildDocExtensions() {
   return [
     StarterKit.configure({
-      heading: { levels: [1, 2, 3] },
+      paragraph: false,
+      heading: false,
       link: { openOnClick: false, autolink: true, linkOnPaste: true },
     }),
+    ParagraphIndent,
+    HeadingIndent.configure({ levels: [1, 2, 3] }),
     // textStyle + colour + background + font family/size + line height
     TextStyleKit.configure({
       textStyle: { mergeNestedSpanStyles: true },
@@ -29,5 +41,10 @@ export function buildDocExtensions() {
     Superscript,
     Subscript,
     PageBreak,
+    Shape,
+    TextBox,
+    TableOfContents,
+    Footnote,
+    CommentMark,
   ]
 }
