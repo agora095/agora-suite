@@ -9,12 +9,12 @@ import { cn } from "@/lib/utils";
 /* ------------------------------------------------------------------ */
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0 cursor-pointer select-none",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0 cursor-pointer select-none",
   {
     variants: {
       variant: {
         primary:
-          "bg-accent text-[color:var(--on-accent)] shadow-sm hover:bg-accent-hover focus-visible:outline-accent",
+          "bg-accent text-[color:var(--on-accent)] hover:bg-accent-hover focus-visible:outline-accent",
         secondary:
           "bg-surface text-ink border border-line-strong hover:bg-sunken disabled:bg-surface",
         ghost: "text-ink-soft hover:bg-sunken hover:text-ink",
@@ -48,7 +48,7 @@ export function Button({ className, variant, size, ...props }: ButtonProps) {
 /* ------------------------------------------------------------------ */
 
 const badgeVariants = cva(
-  "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium leading-5 whitespace-nowrap [&_svg]:size-3",
+  "inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[10.5px] font-medium leading-5 whitespace-nowrap [&_svg]:size-3",
   {
     variants: {
       variant: {
@@ -84,9 +84,9 @@ export function Card({
   return (
     <div
       className={cn(
-        "bg-surface rounded-[22px] border border-line shadow-[0_1px_2px_rgb(32_30_26/0.04)]",
+        "bg-surface rounded-[12px] border border-line shadow-none",
         interactive &&
-          "cursor-pointer transition-colors hover:border-line-strong hover:shadow-[0_12px_32px_-16px_rgb(32_30_26/0.18)]",
+          "cursor-pointer transition-colors hover:border-accent/50 hover:bg-surface",
         className,
       )}
       {...props}
@@ -129,7 +129,7 @@ export function CardFooter({ className, ...props }: React.HTMLAttributes<HTMLDiv
 /* ------------------------------------------------------------------ */
 
 const fieldClasses =
-  "w-full rounded-xl border border-line-strong bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-faint transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-sunken";
+  "w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-faint transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-sunken";
 
 export function Input({ className, ...props }: React.InputHTMLAttributes<HTMLInputElement>) {
   return <input className={cn(fieldClasses, "h-9 px-3", className)} {...props} />;
@@ -167,13 +167,6 @@ export function Label({ className, ...props }: React.LabelHTMLAttributes<HTMLLab
 /* Avatar (initials)                                                   */
 /* ------------------------------------------------------------------ */
 
-const AVATAR_HUES = [28, 210, 150, 265, 340, 40, 180];
-function hashHue(id: string): number {
-  let h = 0;
-  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 997;
-  return AVATAR_HUES[h % AVATAR_HUES.length];
-}
-
 export function Avatar({
   name,
   id,
@@ -192,20 +185,17 @@ export function Avatar({
     .map((w) => w[0])
     .join("")
     .toUpperCase();
-  const hue = hashHue(id);
   return (
     <span
+      data-id={id}
       className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-full font-semibold select-none border",
+        "inline-flex shrink-0 select-none items-center justify-center rounded-md border border-accent-border bg-accent-soft font-mono font-semibold text-accent",
         className,
       )}
       style={{
         width: size,
         height: size,
-        fontSize: size * 0.38,
-        backgroundColor: `oklch(0.93 0.045 ${hue})`,
-        borderColor: `oklch(0.85 0.06 ${hue})`,
-        color: `oklch(0.42 0.11 ${hue})`,
+        fontSize: size * 0.34,
       }}
       aria-hidden
     >
@@ -266,12 +256,12 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center gap-2 rounded-[22px] border border-dashed border-line-strong bg-surface px-6 py-10 text-center",
+        "flex flex-col items-center justify-center gap-2 rounded-[12px] border border-dashed border-line-strong bg-surface px-6 py-10 text-center",
         className,
       )}
     >
       {Icon ? (
-        <span className="mb-1 flex size-10 items-center justify-center rounded-full bg-sunken text-ink-faint">
+        <span className="mb-1 flex size-9 items-center justify-center rounded-md border border-line bg-sunken text-ink-soft">
           <Icon className="size-4.5" />
         </span>
       ) : null}

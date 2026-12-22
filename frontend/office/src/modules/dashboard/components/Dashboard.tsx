@@ -167,10 +167,9 @@ export function Dashboard({
         <main className="dash">
           <section className="hero">
             <div>
-              <p className="eyebrow">Agora workspace</p>
               <h1 className="dash-title">{greeting()}, {viewerName}.</h1>
               <p className="dash-sub">
-                Documents, sheets and slides for your Agora courses.
+                Documents, spreadsheets and presentations for your courses.
               </p>
             </div>
             <div className="hero-actions">
@@ -262,11 +261,11 @@ export function Dashboard({
                   <span style={{ color: 'var(--line-strong)' }}>
                     <Icon name="folder" size={38} strokeWidth={1.25} />
                   </span>
-                  <h3>{query ? 'No files match your search' : tab === 'starred' ? 'No starred files yet' : 'Your workspace is ready'}</h3>
+                  <h3>{query ? 'No files match your search' : tab === 'starred' ? 'No starred files yet' : 'No files yet'}</h3>
                   <p>
                     {query
                       ? 'Try a different name, or clear the search.'
-                      : 'Choose a format above to get started.'}
+                      : 'Create a document, spreadsheet or presentation to begin.'}
                   </p>
                   {!query && (
                     <button className="btn primary" onClick={() => onCreate('doc')}>
@@ -365,8 +364,8 @@ export function Dashboard({
               </section>
 
               <section className="rail-card tip-card">
-                <span className="tip-kicker"><Icon name="sparkles" size={14} /> Tip</span>
-                <p>Name files by course and week — e.g. “CSC 301 · Week 04”.</p>
+                <span className="tip-kicker">Note</span>
+                <p>Name files by course and week — for example, “CSC 301 · Week 04”.</p>
               </section>
             </aside>
           </div>

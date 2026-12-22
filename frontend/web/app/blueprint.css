@@ -1,0 +1,43 @@
+/* ============================================================
+   Agora Blueprint — portal theme layer
+   Applied after Tailwind/globals.css to unify the whole portal on
+   the same system as Agora Office: cobalt ink, warm paper, flat
+   surfaces, Archivo display + IBM Plex body + mono metadata.
+   ============================================================ */
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-archivo), var(--font-sans), ui-sans-serif, sans-serif;
+  letter-spacing: -0.025em;
+}
+
+/* Sentence case across the interface instead of tracked all-caps labels. */
+[class~="uppercase"] { text-transform: none !important; }
+[class~="uppercase"][class*="tracking-"] { letter-spacing: 0 !important; }
+
+/* One controlled radius scale. */
+[class~="rounded-[22px]"],
+[class~="rounded-[24px]"],
+[class~="rounded-[18px]"],
+[class~="rounded-3xl"] { border-radius: 12px !important; }
+[class~="rounded-2xl"] { border-radius: 10px !important; }
+[class~="rounded-xl"] { border-radius: 8px !important; }
+[class~="rounded-lg"] { border-radius: 6px !important; }
+
+/* Flat surfaces: the old soft card shadows go away. */
+[class*="shadow-[0_1px_2px"] { box-shadow: none !important; }
+[class*="bg-gradient"] { background-image: none !important; }
+
+/* Solid, unblurred app chrome. */
+header.sticky {
+  background: color-mix(in srgb, var(--bg) 94%, transparent) !important;
+  backdrop-filter: none !important;
+  border-color: var(--line) !important;
+}
+
+.portal-sidebar .wordmark-sub { color: var(--ink-faint); }
+
+/* Tables and mono metadata get a calmer, technical voice. */
+table thead tr { border-color: var(--line) !important; }
+
+/* Selection and focus stay cobalt, never the old warm-black. */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

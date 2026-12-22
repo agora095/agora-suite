@@ -4,82 +4,81 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ------------------------------------------------------------------ */
-/* Palette — "paper & lavender"                                        */
-/* Warm white canvas with a faint lavender wash, white cards, ink      */
-/* actions, soft blue and clay tints. Raw variables flip in .dark;     */
-/* the @theme mapping below stays inline.                              */
+/* Palette — "Agora Blueprint"                                         */
+/* Warm paper, cobalt ink, flat surfaces, sharp radii.                 */
 /* ------------------------------------------------------------------ */
 :root {
-  --bg: #f7f5f0;
-  --surface: #ffffff;
-  --sunken: #f1eee8;
-  --ink: #242520;
-  --ink-soft: #53544d;
-  --ink-faint: #83827a;
-  --line: #ece7de;
-  --line-strong: #dcd5c8;
+  --bg: #f2efe6;
+  --surface: #fbfaf6;
+  --sunken: #e8e3d6;
+  --ink: #131820;
+  --ink-soft: #3a4453;
+  --ink-faint: #6c7480;
+  --line: #d9d2c2;
+  --line-strong: #b7ae9c;
 
-  --accent: #26261f;
-  --accent-hover: #141410;
-  --accent-soft: #f2eee6;
-  --accent-border: #ded7ca;
+  --accent: #1d4f91;
+  --accent-hover: #163d73;
+  --accent-soft: #e3ebf8;
+  --accent-border: #b5c8e5;
   --on-accent: #ffffff;
 
-  --mint: #567c96;
-  --mint-soft: #edf2f6;
+  --mint: #2b6a66;
+  --mint-soft: #e1eeec;
 
-  --sky: #567c96;
-  --sky-soft: #edf2f6;
-  --clay: #b06f4a;
-  --clay-soft: #f8ece2;
-  --butter: #a97b32;
-  --butter-soft: #f7f0de;
+  --sky: #1d4f91;
+  --sky-soft: #e3ebf8;
+  --clay: #9a5731;
+  --clay-soft: #f2e3d7;
+  --butter: #956812;
+  --butter-soft: #f2e7cc;
 
-  --success: #567c96;
-  --success-soft: #edf2f6;
-  --danger: #b0463a;
-  --danger-soft: #f9eae6;
-  --warn-soft: #f7f0de;
-  --warn-ink: #8a6a1f;
+  --success: #2b6a66;
+  --success-soft: #e1eeec;
+  --danger: #a63a2e;
+  --danger-soft: #f6e3df;
+  --warn-soft: #f2e7cc;
+  --warn-ink: #6f5418;
 }
 
 .dark {
-  --bg: #121211;
-  --surface: #191917;
-  --sunken: #1d1c19;
-  --ink: #f3f0e9;
-  --ink-soft: #c6c2b8;
-  --ink-faint: #918e84;
-  --line: #2b2a26;
-  --line-strong: #3d3b34;
+  --bg: #0f1319;
+  --surface: #171e27;
+  --sunken: #1c242f;
+  --ink: #eef1f6;
+  --ink-soft: #bcc5d2;
+  --ink-faint: #8b95a4;
+  --line: #28313c;
+  --line-strong: #3b4655;
 
-  --accent: #e8e4da;
-  --accent-hover: #f7f4ec;
-  --accent-soft: #262520;
-  --accent-border: #3d3b34;
-  --on-accent: #171713;
+  --accent: #8db4f5;
+  --accent-hover: #b1ccfa;
+  --accent-soft: #18263a;
+  --accent-border: #2c4465;
+  --on-accent: #0d1420;
 
-  --mint: #93b8cf;
-  --mint-soft: #1a252c;
+  --mint: #7ec7c0;
+  --mint-soft: #132724;
 
-  --sky: #93b8cf;
-  --sky-soft: #1a252c;
-  --clay: #d49a76;
-  --clay-soft: #2b211b;
-  --butter: #d5b371;
-  --butter-soft: #2a2417;
+  --sky: #8db4f5;
+  --sky-soft: #18263a;
+  --clay: #d09a76;
+  --clay-soft: #2b211a;
+  --butter: #d3ae62;
+  --butter-soft: #2a2315;
 
-  --success: #93b8cf;
-  --success-soft: #1a252c;
-  --danger: #ef8b7c;
-  --danger-soft: #311b17;
-  --warn-soft: #2a2417;
-  --warn-ink: #d5b371;
+  --success: #7ec7c0;
+  --success-soft: #132724;
+  --danger: #f08c7d;
+  --danger-soft: #311a17;
+  --warn-soft: #2a2315;
+  --warn-ink: #d3ae62;
 }
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-plex-sans);
+  --font-mono: var(--font-plex-mono);
+  --font-display: var(--font-archivo);
 
   --color-ivory: var(--bg);
   --color-surface: var(--surface);
@@ -112,7 +111,7 @@
   --color-warn-soft: var(--warn-soft);
   --color-warn-ink: var(--warn-ink);
 
-  --radius-card: 24px;
+  --radius-card: 12px;
 }
 
 :root {
@@ -128,18 +127,17 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
-  font-feature-settings: "cv11", "ss01";
   overflow-x: clip;
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 .portal-sidebar {
   background: var(--surface);
-  border-color: var(--line);
+  border-color: var(--line-strong);
 }
 
 ::selection {
-  background: rgba(36, 37, 34, 0.14);
+  background: rgba(29, 79, 145, 0.18);
 }
 
 /* Focus visibility for keyboard users */

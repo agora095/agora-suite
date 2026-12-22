@@ -8,7 +8,7 @@ export function Wordmark({ link = true, className }: { link?: boolean; className
     <span className="flex items-center gap-2.5 select-none">
       <span
         aria-hidden
-        className="flex size-8 items-center justify-center rounded-[11px] bg-accent text-[color:var(--on-accent)]"
+        className="flex size-8 items-center justify-center rounded-md bg-accent text-[color:var(--on-accent)]"
       >
         {/* stylised "A" — agora pavilion mark */}
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
@@ -23,8 +23,10 @@ export function Wordmark({ link = true, className }: { link?: boolean; className
         </svg>
       </span>
       <span className="flex flex-col leading-none">
-        <span className="text-[16px] font-bold tracking-[-0.01em] text-ink">Agora</span>
-        <span className="mt-0.5 text-[10.5px] font-medium text-ink-faint">University portal</span>
+        <span className="font-display text-[17px] font-bold tracking-[-0.03em] text-ink">Agora</span>
+        <span className="wordmark-sub mt-1 font-mono text-[9.5px] font-medium text-ink-faint">
+          Academic workspace
+        </span>
       </span>
     </span>
   );

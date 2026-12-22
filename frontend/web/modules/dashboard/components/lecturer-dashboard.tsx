@@ -48,21 +48,21 @@ function Stat({
   return (
     <Link
       href={href}
-      className="rounded-[18px] border border-line bg-surface p-4 shadow-[0_1px_2px_rgb(32_30_26/0.04)] transition-colors hover:border-line-strong hover:shadow-[0_12px_32px_-18px_rgb(32_30_26/0.18)]"
+      className="group rounded-lg border border-line bg-surface p-4 transition-colors hover:border-accent/60"
     >
       <span
         className={cn(
-          "flex size-8 items-center justify-center rounded-lg",
+          "flex size-7 items-center justify-center rounded-md border transition-colors",
           tone === "warn"
-            ? "bg-clay-soft text-clay"
+            ? "border-line bg-butter-soft text-butter"
             : tone === "accent"
-              ? "bg-sky-soft text-sky"
-              : "bg-butter-soft text-butter",
+              ? "border-accent-border bg-accent-soft text-accent"
+              : "border-line bg-ivory text-ink-soft group-hover:border-accent-border group-hover:text-accent",
         )}
       >
-        <Icon className="size-4" />
+        <Icon className="size-3.5" />
       </span>
-      <p className="mt-3 text-[24px] font-semibold tabular-nums leading-none text-ink">{value}</p>
+      <p className="mt-4 font-display text-[26px] font-semibold tabular-nums leading-none tracking-[-0.03em] text-ink">{value}</p>
       <p className="mt-1.5 text-[11.5px] leading-snug text-ink-faint">{label}</p>
     </Link>
   );
@@ -168,7 +168,7 @@ export function LecturerDashboard() {
       <section className="rounded-[22px] border border-line bg-surface p-5 shadow-[0_1px_2px_rgb(32_30_26/0.04)] sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
-            <p className="text-[10.5px] font-semibold uppercase tracking-[0.15em] text-ink-faint">{greeting(now)}</p>
+            <p className="font-mono text-[10.5px] font-medium text-ink-faint">{greeting(now)}</p>
             <h1 className="mt-2 text-2xl font-semibold tracking-[-0.025em] text-ink sm:text-[30px]">
               {viewer.name}
             </h1>

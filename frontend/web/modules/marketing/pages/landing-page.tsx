@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ChevronRight, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { useAgora } from "@/lib/store";
 import { PERSONA_META } from "@/lib/nav";
-import { Avatar, Card } from "@/components/ui/core";
+import { Avatar } from "@/components/ui/core";
 import { Wordmark } from "@/components/layout/wordmark";
 import type { Persona } from "@/lib/seed";
 
@@ -48,7 +48,7 @@ export default function LandingPage() {
     setPersona(p);
     skipOnboarding();
     toast(`Viewing Agora as ${PERSONA_META[p].label}`, {
-      description: "University of Maritime Studies · Marine Engineering",
+      description: "University of Maritime Studies — Marine Engineering",
     });
     router.push("/dashboard");
   };
@@ -58,64 +58,69 @@ export default function LandingPage() {
   );
 
   return (
-    <main className="flex min-h-dvh flex-col items-center px-4 py-10 sm:py-16">
-      <div className="w-full max-w-3xl">
-        <div className="flex items-center justify-between">
+    <main className="min-h-dvh bg-ivory">
+      <div className="mx-auto flex min-h-dvh w-full max-w-[1180px] flex-col px-5 sm:px-8">
+        <header className="flex items-center justify-between border-b border-line-strong py-5">
           <Wordmark link={false} />
           <Link
             href="/login"
-            className="inline-flex h-9 items-center justify-center rounded-xl border border-line-strong bg-surface px-3.5 text-[12.5px] font-medium text-ink-soft transition-colors hover:bg-sunken hover:text-ink"
+            className="inline-flex h-9 items-center justify-center rounded-lg border border-line-strong bg-surface px-4 text-[13px] font-medium text-ink-soft transition-colors hover:border-ink hover:text-ink"
           >
             Sign in
           </Link>
-        </div>
+        </header>
 
-        {/* Hero */}
-        <section className="mt-12 sm:mt-16">
-          <h1 className="text-[32px] font-semibold leading-[1.08] tracking-[-0.03em] text-ink sm:text-[46px]">
-            One organised place for your
-            <br className="hidden sm:block" /> academic life.
-          </h1>
-          <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-ink-soft sm:text-[16px]">
-            Courses, materials, questions and announcements — one calm place for your whole campus.
-          </p>
-          <div className="mt-5 flex flex-wrap items-center gap-2 text-[12.5px] text-ink-faint">
-            <span className="inline-flex items-center gap-1.5">
-              <span className="size-1.5 rounded-full bg-success" />
-              No sign-up needed
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="size-1.5 rounded-full bg-success" />
-              Runs in your browser
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="size-1.5 rounded-full bg-success" />
-              Phone, tablet and laptop
-            </span>
-          </div>
-        </section>
+        <div className="grid flex-1 gap-10 py-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(420px,0.95fr)] lg:items-start lg:gap-16 lg:py-16">
+          <section>
+            <h1 className="font-display text-[44px] font-extrabold leading-[0.98] tracking-[-0.045em] text-ink sm:text-[62px] lg:text-[70px]">
+              <span className="block sm:whitespace-nowrap">Your campus,</span>
+              <span className="block">in working</span>
+              <span className="block">order.</span>
+            </h1>
+            <p className="mt-6 max-w-lg text-[16px] leading-relaxed text-ink-soft">
+              Courses, lecture notes, attendance, questions and an Office suite
+              built for coursework — all in one browser tab.
+            </p>
 
-        {/* Role picker */}
-        <section className="mt-10">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-faint">
-            Your space
-          </p>
+            <dl className="mt-9 grid max-w-lg grid-cols-3 border-y border-line-strong">
+              <div className="py-4 pr-4">
+                <dt className="font-mono text-[10px] text-ink-faint">Access</dt>
+                <dd className="mt-1.5 text-[13px] font-medium text-ink">No sign-up needed</dd>
+              </div>
+              <div className="border-l border-line px-4 py-4">
+                <dt className="font-mono text-[10px] text-ink-faint">Storage</dt>
+                <dd className="mt-1.5 text-[13px] font-medium text-ink">Stays on this device</dd>
+              </div>
+              <div className="border-l border-line pl-4 py-4">
+                <dt className="font-mono text-[10px] text-ink-faint">Devices</dt>
+                <dd className="mt-1.5 text-[13px] font-medium text-ink">Phone to laptop</dd>
+              </div>
+            </dl>
 
-          {/* Custom identity entry — the "from scratch" path */}
-          <Card
-            interactive
-            onClick={continueAsMe}
-            className="group mt-3 border-line bg-accent-soft/60 p-4"
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") continueAsMe();
-            }}
-            aria-label={
-              myProfile ? `Continue as ${myProfile.name}` : "Set up your own space"
-            }
+            <p className="mt-8 max-w-md text-[13px] leading-relaxed text-ink-faint">
+              Built for the way coursework actually moves: a lecture note becomes
+              a handout, a register becomes an attendance record, and a question
+              gets answered before the next class.
+            </p>
+          </section>
+
+          <section
+            aria-label="Choose a workspace"
+            className="overflow-hidden rounded-[12px] border border-line-strong bg-surface"
           >
-            <div className="flex items-start gap-3">
+            <div className="flex items-baseline justify-between border-b border-line px-5 py-4">
+              <h2 className="font-display text-[16px] font-semibold tracking-[-0.02em] text-ink">
+                Open a workspace
+              </h2>
+              <span className="font-mono text-[10px] text-ink-faint">5 options</span>
+            </div>
+
+            <button
+              type="button"
+              onClick={continueAsMe}
+              className="group flex w-full items-center gap-4 border-b border-line px-5 py-4 text-left transition-colors hover:bg-accent-soft focus-visible:outline"
+              aria-label={myProfile ? `Continue as ${myProfile.name}` : "Set up your own space"}
+            >
               {myProfile ? (
                 <Avatar
                   name={myProfile.name}
@@ -123,60 +128,58 @@ export default function LandingPage() {
                   size={38}
                 />
               ) : (
-                <span className="flex size-[38px] shrink-0 items-center justify-center rounded-full bg-accent text-[color:var(--on-accent)]">
-                  <Sparkles className="size-4.5" />
+                <span className="flex size-[38px] shrink-0 items-center justify-center rounded-md bg-accent text-[color:var(--on-accent)]">
+                  <Plus className="size-4" />
                 </span>
               )}
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-[13.5px] font-semibold text-ink">
-                    {myProfile ? myProfile.name : "Your name, courses and timetable"}
-                  </p>
-                  <ArrowRight className="size-4 shrink-0 text-line-strong transition-colors group-hover:text-accent" />
-                </div>
-                <p className="text-[12px] font-medium text-accent">
-                  {myProfile ? "Continue as me · one tap" : "Map my own student space"}
-                </p>
-              </div>
-            </div>
-          </Card>
+              <span className="min-w-0 flex-1">
+                <span className="block font-display text-[14px] font-semibold tracking-[-0.01em] text-ink">
+                  {myProfile ? myProfile.name : "Set up your own space"}
+                </span>
+                <span className="mt-0.5 block text-[12px] text-ink-soft">
+                  {myProfile
+                    ? "Continue as me — one tap"
+                    : "Your name, courses and timetable in a few steps"}
+                </span>
+              </span>
+              <ChevronRight className="size-4 shrink-0 text-ink-faint transition-colors group-hover:text-accent" />
+            </button>
 
-          <p className="mt-8 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-faint">
-            Or explore a sample role
-          </p>
-          <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <p className="border-b border-line bg-sunken/50 px-5 py-2.5 font-mono text-[10px] text-ink-faint">
+              Sample workspaces
+            </p>
+
             {personas.map((p) => {
               const meta = PERSONA_META[p];
               const me = person(meta.personId);
               return (
-                <Card
+                <button
                   key={p}
-                  interactive
+                  type="button"
                   onClick={() => enterAs(p)}
-                  className="group p-4"
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") enterAs(p);
-                  }}
+                  className="group flex w-full items-center gap-4 border-b border-line px-5 py-4 text-left transition-colors last:border-b-0 hover:bg-accent-soft focus-visible:outline"
                   aria-label={`Enter as ${meta.label}`}
                 >
-                  <div className="flex items-start gap-3">
-                    <Avatar name={me?.name ?? "A"} id={meta.personId} size={38} />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="text-[13.5px] font-semibold text-ink">{me?.name}</p>
-                        <ArrowRight className="size-4 shrink-0 text-line-strong transition-colors group-hover:text-accent" />
-                      </div>
-                      <p className="text-[12px] font-medium text-accent">{meta.label}</p>
-                    </div>
-                  </div>
-                </Card>
+                  <Avatar name={me?.name ?? "A"} id={meta.personId} size={38} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-display text-[14px] font-semibold tracking-[-0.01em] text-ink">
+                      {me?.name}
+                    </span>
+                    <span className="mt-0.5 block font-mono text-[10px] text-ink-faint">
+                      {meta.label}
+                    </span>
+                  </span>
+                  <ChevronRight className="size-4 shrink-0 text-ink-faint transition-colors group-hover:text-accent" />
+                </button>
               );
             })}
-          </div>
-        </section>
+          </section>
+        </div>
 
+        <footer className="flex flex-col gap-1 border-t border-line py-5 text-[11.5px] text-ink-faint sm:flex-row sm:items-center sm:justify-between">
+          <span>University of Maritime Studies · Marine Engineering</span>
+          <span>Runs in this browser. Your work stays on this device.</span>
+        </footer>
       </div>
     </main>
   );
