@@ -77,24 +77,21 @@ function isLiveMessage(data: unknown): data is LiveMessage {
 const PEER_CONFIG = {
   iceServers: [
     {
-      urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"],
+      urls: [
+        "stun:stun.l.google.com:19302",
+        "stun:stun1.l.google.com:19302",
+        "stun:stun.cloudflare.com:3478",
+      ],
     },
     {
       urls: [
         "turn:eu-0.turn.peerjs.com:3478",
+        "turn:eu-0.turn.peerjs.com:3478?transport=tcp",
         "turn:us-0.turn.peerjs.com:3478",
+        "turn:us-0.turn.peerjs.com:3478?transport=tcp",
       ],
       username: "peerjs",
       credential: "peerjsp",
-    },
-    {
-      urls: [
-        "turn:openrelay.metered.ca:80",
-        "turn:openrelay.metered.ca:443",
-        "turn:openrelay.metered.ca:443?transport=tcp",
-      ],
-      username: "openrelayproject",
-      credential: "openrelayproject",
     },
   ],
 } satisfies RTCConfiguration;
@@ -1036,6 +1033,7 @@ export function useClassPulseGuest() {
   const joinedRef = React.useRef(false);
   const joinTimeoutRef = React.useRef<number | null>(null);
   const pendingTimeoutRef = React.useRef<number | null>(null);
+  const aliveRef = React.useRef(false);
 
   const clearJoinTimeout = React.useCallback(() => {
     if (joinTimeoutRef.current) {
@@ -1285,14 +1283,23 @@ export function useClassPulseGuest() {
     return () => window.clearInterval(timer);
   }, [status]);
 
-  React.useEffect(
-    () => () => {
-      transportRef.current?.close();
-      clearJoinTimeout();
-      clearPendingTimeout();
-    },
-    [clearJoinTimeout, clearPendingTimeout],
-  );
+  React.useEffect(() => {
+    aliveRef.current = true;
+    return () => {
+      aliveRef.current = false;
+      // React Strict Mode runs mount -> cleanup -> mount in development. The
+      // auto-join effect creates the transport during the first mount, so a
+      // synchronous cleanup here would kill it and leave the scanned QR link
+      // stuck on "Connecting…". Defer disposal and skip it if we remounted.
+      window.setTimeout(() => {
+        if (aliveRef.current) return;
+        transportRef.current?.close();
+        transportRef.current = null;
+        clearJoinTimeout();
+        clearPendingTimeout();
+      }, 0);
+    };
+  }, [clearJoinTimeout, clearPendingTimeout]);
 
   return {
     status,

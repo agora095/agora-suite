@@ -197,6 +197,12 @@ conversion needs Apache OpenOffice or LibreOffice installed. See
 `docs/openoffice-assessment.md` for why the engine is used instead of porting
 the C++/UNO suite.
 
+Live attendance / locator regression checks (host + guest browsers, GPS fallback, QR auto-join):
+
+```powershell
+node frontend/web/scripts/playtest-locator.cjs
+```
+
 Browser parity checks (Edge plus `playwright-core`):
 
 ```powershell

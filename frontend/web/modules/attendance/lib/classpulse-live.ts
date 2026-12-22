@@ -420,12 +420,21 @@ export interface GeoFix {
   at: number;
 }
 
-export function getCurrentFix(timeoutMs = 12_000): Promise<GeoFix> {
+function locationErrorMessage(error: GeolocationPositionError): string {
+  if (error.code === 1) {
+    return "Location permission was denied. Allow location access for this site in your browser settings and try again.";
+  }
+  if (error.code === 2) {
+    return "Your location is unavailable right now. Turn on location services and try again.";
+  }
+  if (error.code === 3) {
+    return "Location request timed out. Move near a window or try again.";
+  }
+  return error.message || "Could not get your location.";
+}
+
+function readPosition(options: PositionOptions): Promise<GeoFix> {
   return new Promise((resolve, reject) => {
-    if (typeof navigator === "undefined" || !navigator.geolocation) {
-      reject(new Error("Geolocation is not available in this browser."));
-      return;
-    }
     navigator.geolocation.getCurrentPosition(
       (p) =>
         resolve({
@@ -436,10 +445,51 @@ export function getCurrentFix(timeoutMs = 12_000): Promise<GeoFix> {
             : null,
           at: p.timestamp || Date.now(),
         }),
-      (e) => reject(new Error(e.message || "Could not get your location.")),
-      { enableHighAccuracy: true, timeout: timeoutMs, maximumAge: 15_000 },
+      (e) => reject(e),
+      options,
     );
   });
+}
+
+/**
+ * Read a GPS fix with a high-accuracy attempt followed by a network/cell
+ * fallback. Phones indoors often time out on high accuracy even though a
+ * coarse fix is available immediately.
+ */
+export async function getCurrentFix(timeoutMs = 12_000): Promise<GeoFix> {
+  if (typeof navigator === "undefined" || !navigator.geolocation) {
+    throw new Error("Geolocation is not available in this browser.");
+  }
+  if (typeof window !== "undefined" && window.isSecureContext === false) {
+    throw new Error(
+      "Location needs a secure connection (HTTPS or localhost). Open the app over HTTPS and try again.",
+    );
+  }
+  try {
+    return await readPosition({
+      enableHighAccuracy: true,
+      timeout: timeoutMs,
+      maximumAge: 15_000,
+    });
+  } catch (first) {
+    const error = first as GeolocationPositionError;
+    // A denied permission cannot be fixed by retrying. Timeouts and
+    // unavailable high-accuracy fixes can still succeed with a coarse fix.
+    if (error.code === 2 || error.code === 3) {
+      try {
+        return await readPosition({
+          enableHighAccuracy: false,
+          timeout: 8_000,
+          maximumAge: 60_000,
+        });
+      } catch (fallback) {
+        throw new Error(
+          locationErrorMessage(fallback as GeolocationPositionError),
+        );
+      }
+    }
+    throw new Error(locationErrorMessage(error));
+  }
 }
 
 export function makeGeoEvidence(fix: GeoFix, fence: GeoFence | null): GeoEvidence {
